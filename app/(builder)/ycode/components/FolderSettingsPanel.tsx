@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { usePagesStore } from '@/stores/usePagesStore';
 import { useEditorStore } from '@/stores/useEditorStore';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import {
   Field,
   FieldContent,
@@ -606,43 +607,47 @@ const FolderSettingsPanel = React.forwardRef<FolderSettingsPanelHandle, FolderSe
                     </Select>
                   </Field>
 
-                  <Field orientation="horizontal" className="flex flex-row-reverse!">
-                    <FieldContent>
-                      <FieldLabel htmlFor="passwordProtected">
-                        Password protected
-                      </FieldLabel>
-                      <FieldDescription>
-                        Restrict access to all pages in this folder and its sub-folders. Setting a password will override any password set on a parent folder.
-                      </FieldDescription>
-                    </FieldContent>
-                    <Checkbox
-                      id="passwordProtected"
-                      checked={authEnabled}
-                      onCheckedChange={(checked) => setAuthEnabled(checked === true)}
-                    />
-                  </Field>
-
-                  {authEnabled && (
-                    <Field>
-                      <FieldLabel>Password</FieldLabel>
-                      <div className="flex gap-2">
-                        <Input
-                          type={showPassword ? 'text' : 'password'}
-                          value={authPassword}
-                          onChange={(e) => setAuthPassword(e.target.value)}
-                          placeholder="Enter password"
+                  {(!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('password-protection')) && (
+                    <>
+                      <Field orientation="horizontal" className="flex flex-row-reverse!">
+                        <FieldContent>
+                          <FieldLabel htmlFor="passwordProtected">
+                            Password protected
+                          </FieldLabel>
+                          <FieldDescription>
+                            Restrict access to all pages in this folder and its sub-folders. Setting a password will override any password set on a parent folder.
+                          </FieldDescription>
+                        </FieldContent>
+                        <Checkbox
+                          id="passwordProtected"
+                          checked={authEnabled}
+                          onCheckedChange={(checked) => setAuthEnabled(checked === true)}
                         />
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          size="sm"
-                          className="w-18"
-                          onClick={() => setShowPassword(!showPassword)}
-                        >
-                          {showPassword ? 'Hide' : 'Show'}
-                        </Button>
-                      </div>
-                    </Field>
+                      </Field>
+
+                      {authEnabled && (
+                        <Field>
+                          <FieldLabel>Password</FieldLabel>
+                          <div className="flex gap-2">
+                            <Input
+                              type={showPassword ? 'text' : 'password'}
+                              value={authPassword}
+                              onChange={(e) => setAuthPassword(e.target.value)}
+                              placeholder="Enter password"
+                            />
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              className="w-18"
+                              onClick={() => setShowPassword(!showPassword)}
+                            >
+                              {showPassword ? 'Hide' : 'Show'}
+                            </Button>
+                          </div>
+                        </Field>
+                      )}
+                    </>
                   )}
                 </FieldGroup>
               </FieldSet>

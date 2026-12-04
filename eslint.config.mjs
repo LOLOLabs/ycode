@@ -9,7 +9,7 @@ import nextPlugin from '@next/eslint-plugin-next';
 const ignoresConfig = defineConfig([
   {
     name: 'project/ignores',
-    ignores: ['.next/', 'node_modules/', 'public/', '.vscode/', 'out/', 'build/', 'tmp/'],
+    ignores: ['.next/', 'node_modules/', 'public/', '.vscode/', 'out/', 'build/', 'tmp/', 'packages/*/dist/', 'packages/*/tsup.config.ts', 'examples/**/.next/', 'examples/**/node_modules/', 'examples/**/next-env.d.ts'],
   },
 ]);
 

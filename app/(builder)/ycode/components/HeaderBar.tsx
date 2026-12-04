@@ -39,6 +39,14 @@ import Icon from '@/components/ui/icon';
 import { Separator } from '@/components/ui/separator';
 import { BackupRestoreDialog } from '@/components/project/BackupRestoreDialog';
 import { isCloudVersion } from '@/lib/utils';
+import {
+  createStudioPluginApi,
+  getLocalDocumentSnapshot,
+  getYcodeSdkConfig,
+  isLocalDocumentDirty,
+  isYcodeSdkEmbedded,
+} from '@/lib/sdk-runtime';
+import { createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer, insertLayer as sdkInsertLayer } from '@ycode/core';
 import { useRole } from '@/hooks/use-role';
 
 interface HeaderBarProps {
@@ -152,6 +160,35 @@ export default function HeaderBar({
     return null;
   }, [optimisticNav, routeType]);
 
+  const embeddedStudio = isYcodeSdkEmbedded();
+  const sdkConfig = getYcodeSdkConfig();
+  const isLocalSdkMode = embeddedStudio && sdkConfig.mode === 'local';
+  const enabledSdkPlugins = sdkConfig.enabledPlugins;
+  const showCmsNav = !embeddedStudio || enabledSdkPlugins.has('cms');
+  const showFormsNav = !isEditor && (!embeddedStudio || enabledSdkPlugins.has('forms'));
+  const showLocalizationNav = !embeddedStudio || enabledSdkPlugins.has('localization');
+  const showModeSwitcher = !embeddedStudio || showCmsNav || showFormsNav;
+
+  const handleLocalPublish = useCallback(async () => {
+    setIsPublishing(true);
+    try {
+      if (currentPageId && hasUnsavedChanges) {
+        await saveImmediately(currentPageId);
+      }
+      const response = await fetch('/ycode/api/publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publishAll: true }),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to publish page');
+      }
+      onPublishSuccess?.();
+    } finally {
+      setIsPublishing(false);
+    }
+  }, [currentPageId, hasUnsavedChanges, onPublishSuccess, saveImmediately, setIsPublishing]);
+
   const [theme, setTheme] = useState<'system' | 'light' | 'dark'>(() => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme') as 'system' | 'light' | 'dark' | null;
@@ -168,8 +205,9 @@ export default function HeaderBar({
     setBaseUrl(window.location.protocol + '//' + window.location.host);
   }, []);
 
-  // Check for updates on mount
+  // Check for updates on mount (skip in embedded SDK mode)
   useEffect(() => {
+    if (isYcodeSdkEmbedded()) return;
     const checkForUpdates = async () => {
       try {
         const response = await fetch('/ycode/api/updates/check');
@@ -324,6 +362,11 @@ export default function HeaderBar({
     if (!isDesignRoute && currentPageId) {
       setPreviewReturn(window.location.pathname + window.location.search, activeTab);
       setActiveSidebarTab('layers');
+      if (isYcodeSdkEmbedded()) {
+        navigateToLayers(currentPageId);
+        updateQueryParams({ preview: 'true' });
+        return;
+      }
       const params = new URLSearchParams(window.location.search);
       params.set('preview', 'true');
       router.push(`/ycode/layers/${currentPageId}?${params.toString()}`);
@@ -341,6 +384,7 @@ export default function HeaderBar({
     routeType,
     activeTab,
     router,
+    navigateToLayers,
     setActiveSidebarTab,
     setPreviewMode,
     setPreviewReturn,
@@ -454,7 +498,7 @@ export default function HeaderBar({
                 <DropdownMenuSeparator />
               </>
             )}
-            {canManageSettings && (
+            {canManageSettings && !isYcodeSdkEmbedded() && (
               <DropdownMenuItem
                 onClick={() => router.push('/ycode/settings/general')}
               >
@@ -468,7 +512,7 @@ export default function HeaderBar({
               File manager
             </DropdownMenuItem>
 
-            {canManageSettings && (
+            {canManageSettings && !isYcodeSdkEmbedded() && (
               <>
                 <DropdownMenuItem
                   onClick={() => router.push('/ycode/integrations/apps')}
@@ -511,29 +555,75 @@ export default function HeaderBar({
               Keyboard shortcuts
             </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
+            {!isYcodeSdkEmbedded() && (
+              <>
+                <DropdownMenuSeparator />
 
-            <DropdownMenuItem
-              onClick={() => router.push('/ycode/profile')}
-            >
-              My profile
-            </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => router.push('/ycode/profile')}
+                >
+                  My profile
+                </DropdownMenuItem>
 
-            <DropdownMenuItem
-              onClick={async () => {
-                await signOut();
-              }}
-            >
-              Sign out
-            </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await signOut();
+                  }}
+                >
+                  Sign out
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="flex gap-1">
-          {isEditor ? (
-            <>
+        {embeddedStudio && sdkConfig.overrides?.headerTitle && (
+          <span className="text-xs font-medium text-foreground/85 px-1.5 truncate max-w-[220px]">
+            {sdkConfig.overrides.headerTitle}
+          </span>
+        )}
+
+        {showModeSwitcher && (
+          <div className="flex gap-1">
+            {isEditor ? (
+              <>
+                <Button
+                  variant={(activeNavButton === 'design' && editorSidebarTab !== 'pages') ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => {
+                    setOptimisticNav('design');
+                    setActiveSidebarTab('layers');
+                    if (lastDesignUrl) {
+                      router.push(lastDesignUrl);
+                    } else {
+                      const targetPageId = storeCurrentPageId || findHomepage(storePages)?.id || storePages[0]?.id;
+                      if (targetPageId) {
+                        navigateToLayers(targetPageId);
+                      }
+                    }
+                  }}
+                >
+                  <Icon name="pencil" />
+                  Content editor
+                </Button>
+                <Button
+                  variant={editorSidebarTab === 'pages' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  onClick={() => {
+                    setActiveSidebarTab('pages');
+                    const targetPageId = storeCurrentPageId || findHomepage(storePages)?.id || storePages[0]?.id;
+                    if (targetPageId) {
+                      navigateToLayers(targetPageId);
+                    }
+                  }}
+                >
+                  <Icon name="page" />
+                  Pages
+                </Button>
+              </>
+            ) : (
               <Button
-                variant={(activeNavButton === 'design' && editorSidebarTab !== 'pages') ? 'secondary' : 'ghost'}
+                variant={activeNavButton === 'design' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => {
                   setOptimisticNav('design');
@@ -548,108 +638,89 @@ export default function HeaderBar({
                   }
                 }}
               >
-                <Icon name="pencil" />
-                Content editor
+                <Icon name="cursor-default" />
+                Design
               </Button>
+            )}
+            {showCmsNav && (
               <Button
-                variant={editorSidebarTab === 'pages' ? 'secondary' : 'ghost'}
+                variant={activeNavButton === 'cms' ? 'secondary' : 'ghost'}
                 size="sm"
                 onClick={() => {
-                  setActiveSidebarTab('pages');
-                  const targetPageId = storeCurrentPageId || findHomepage(storePages)?.id || storePages[0]?.id;
-                  if (targetPageId) {
-                    navigateToLayers(targetPageId);
+                  const isDesignRoute = routeType === 'layers' || routeType === 'page' || routeType === 'component';
+                  if (isDesignRoute) {
+                    setLastDesignUrl(window.location.pathname + window.location.search);
+                  }
+                  setOptimisticNav('cms');
+                  setActiveSidebarTab('cms');
+                  const targetCollectionId = storeSelectedCollectionId || collections[0]?.id;
+                  if (targetCollectionId) {
+                    setSelectedCollectionId(targetCollectionId);
+                    navigateToCollection(targetCollectionId);
+                  } else {
+                    navigateToCollections();
                   }
                 }}
               >
-                <Icon name="page" />
-                Pages
+                <Icon name="database" />
+                CMS
               </Button>
-            </>
-          ) : (
-            <Button
-              variant={activeNavButton === 'design' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => {
-                setOptimisticNav('design');
-                setActiveSidebarTab('layers');
-                if (lastDesignUrl) {
-                  router.push(lastDesignUrl);
-                } else {
-                  const targetPageId = storeCurrentPageId || findHomepage(storePages)?.id || storePages[0]?.id;
-                  if (targetPageId) {
-                    navigateToLayers(targetPageId);
+            )}
+            {showFormsNav && (
+              <Button
+                variant={activeNavButton === 'forms' ? 'secondary' : 'ghost'}
+                size="sm"
+                onClick={() => {
+                  const isDesignRoute = routeType === 'layers' || routeType === 'page' || routeType === 'component';
+                  if (isDesignRoute) {
+                    setLastDesignUrl(window.location.pathname + window.location.search);
                   }
-                }
-              }}
-            >
-              <Icon name="cursor-default" />
-              Design
-            </Button>
-          )}
-          <Button
-            variant={activeNavButton === 'cms' ? 'secondary' : 'ghost'}
-            size="sm"
-            onClick={() => {
-              const isDesignRoute = routeType === 'layers' || routeType === 'page' || routeType === 'component';
-              if (isDesignRoute) {
-                setLastDesignUrl(window.location.pathname + window.location.search);
-              }
-              setOptimisticNav('cms');
-              setActiveSidebarTab('cms');
-              const targetCollectionId = storeSelectedCollectionId || collections[0]?.id;
-              if (targetCollectionId) {
-                setSelectedCollectionId(targetCollectionId);
-                navigateToCollection(targetCollectionId);
-              } else {
-                navigateToCollections();
-              }
-            }}
-          >
-            <Icon name="database" />
-            CMS
-          </Button>
-          {!isEditor && (
-            <Button
-              variant={activeNavButton === 'forms' ? 'secondary' : 'ghost'}
-              size="sm"
-              onClick={() => {
-                const isDesignRoute = routeType === 'layers' || routeType === 'page' || routeType === 'component';
-                if (isDesignRoute) {
-                  setLastDesignUrl(window.location.pathname + window.location.search);
-                }
-                setOptimisticNav('forms');
-                router.push('/ycode/forms');
-              }}
-            >
-              <Icon name="form" />
-              Forms
-            </Button>
-          )}
-        </div>
+                  setOptimisticNav('forms');
+                  router.push('/ycode/forms');
+                }}
+              >
+                <Icon name="form" />
+                Forms
+              </Button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="flex gap-1.5 items-center justify-center">
-        <LocaleSelector />
+        {showLocalizationNav && (
+          <>
+            <LocaleSelector />
 
-        <div className="h-5">
-          <Separator orientation="vertical" />
-        </div>
+            <div className="h-5">
+              <Separator orientation="vertical" />
+            </div>
+          </>
+        )}
 
-        <Button
-          size="xs"
-          variant="ghost"
-          asChild
-        >
-          <a
-            href={baseUrl + publishedUrl} target="_blank"
-            rel="noopener noreferrer"
-          >
-            {baseUrl}
-          </a>
-        </Button>
+        {(() => {
+          const previewHref = embeddedStudio
+            ? (sdkConfig.previewUrl || (sdkConfig.previewBasePath ? sdkConfig.previewBasePath + publishedUrl : null))
+            : (baseUrl + publishedUrl);
+          if (!previewHref) return null;
+          return (
+            <Button
+              size="xs"
+              variant="ghost"
+              asChild
+            >
+              <a
+                href={previewHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {previewHref}
+              </a>
+            </Button>
+          );
+        })()}
 
-        {hasUpdate && canManageSettings && (
+        {hasUpdate && canManageSettings && !isYcodeSdkEmbedded() && (
           <>
             <div className="h-5">
               <Separator orientation="vertical" />
@@ -669,11 +740,77 @@ export default function HeaderBar({
 
       {/* Right: User & Actions */}
       <div className="flex items-center justify-end gap-2">
+        {/* SDK Plugin Toolbar Extensions */}
+        {isYcodeSdkEmbedded() && (() => {
+          const sdkCfg = getYcodeSdkConfig();
+          const pluginApi = createStudioPluginApi({
+            getPages: () => storePages as any[],
+            getActivePage: () => (currentPage ?? null) as any,
+            getActiveLayers: () => (currentPageId ? (usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? []) : []) as any[],
+            getSelectedLayer: () => null,
+            setActivePage: (id) => setCurrentPageId(id),
+            selectLayer: (id) => useEditorStore.getState().setSelectedLayerId(id),
+            setBreakpoint: (bp) => useEditorStore.getState().setActiveBreakpoint(bp),
+            addBlock: (blockType, props, parentId) => {
+              const def = sdkCfg.blocks.find((b) => b.type === blockType);
+              if (!def || !currentPageId) return null;
+              const blockLayer = sdkCreateBlockLayer(def, props);
+              const cur = usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? [];
+              const sel = useEditorStore.getState().selectedLayerId;
+              const next = sdkInsertLayer(cur as any, parentId ?? sel ?? 'body', blockLayer);
+              usePagesStore.getState().setDraftLayers(currentPageId, next as any);
+              useEditorStore.getState().setSelectedLayerId(blockLayer.id);
+              return blockLayer;
+            },
+            addLayer: (name, parentId, overrides) => {
+              if (!currentPageId) return null;
+              const newL = sdkCreateLayer(name, overrides);
+              const cur = usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? [];
+              const sel = useEditorStore.getState().selectedLayerId;
+              const next = sdkInsertLayer(cur as any, parentId ?? sel ?? 'body', newL);
+              usePagesStore.getState().setDraftLayers(currentPageId, next as any);
+              useEditorStore.getState().setSelectedLayerId(newL.id);
+              return newL;
+            },
+            updateLayer: (id, patch) => {
+              if (currentPageId) usePagesStore.getState().updateLayer(currentPageId, id, patch as any);
+            },
+            removeLayer: (id) => {
+              if (currentPageId) usePagesStore.getState().deleteLayer(currentPageId, id);
+            },
+            replaceActivePageLayers: (layers) => {
+              if (currentPageId) usePagesStore.getState().setDraftLayers(currentPageId, layers as any);
+            },
+            saveActivePage: async () => {
+              if (currentPageId) await saveImmediately(currentPageId);
+            },
+            publishActivePage: async () => {
+              if (currentPageId) await usePagesStore.getState().publishPage(currentPageId);
+            },
+          });
+
+          return sdkCfg.plugins.flatMap((plugin) =>
+            (plugin.client?.slots?.toolbarRight ?? []).map((ext) => {
+              const Comp = ext.component;
+              return (
+                <div key={`${plugin.id}:${ext.id}`} className="[&_.ycode-btn]:h-7 [&_.ycode-btn]:px-2.5 [&_.ycode-btn]:text-xs [&_.ycode-btn]:rounded-md [&_.ycode-btn]:border [&_.ycode-btn]:border-border [&_.ycode-btn]:bg-secondary [&_.ycode-btn]:text-secondary-foreground [&_.ycode-btn]:cursor-pointer">
+                  <Comp
+                    api={pluginApi}
+                    selectedLayer={null}
+                    activePage={(currentPage ?? null) as any}
+                    pluginId={plugin.id}
+                  />
+                </div>
+              );
+            }),
+          );
+        })()}
+
         {/* Active Users */}
-        <ActiveUsersInHeader />
+        {!isYcodeSdkEmbedded() && <ActiveUsersInHeader />}
 
         {/* Invite User */}
-        {canManageMembers && <InviteUserButton />}
+        {!isYcodeSdkEmbedded() && canManageMembers && <InviteUserButton />}
 
         <SaveStatusButton
           isSaving={isSaving}
@@ -691,13 +828,37 @@ export default function HeaderBar({
           Preview
         </Button>
 
-        <PublishPopover
-          isPublishing={isPublishing}
-          setIsPublishing={setIsPublishing}
-          baseUrl={baseUrl}
-          publishedUrl={publishedUrl}
-          onPublishSuccess={onPublishSuccess}
-        />
+        {embeddedStudio && sdkConfig.overrides?.headerActions && (
+          <div className="flex items-center gap-1.5">
+            {typeof sdkConfig.overrides.headerActions === 'function'
+              ? sdkConfig.overrides.headerActions({
+                data: isLocalSdkMode ? getLocalDocumentSnapshot() : { layers: [] },
+                isDirty: isLocalSdkMode ? isLocalDocumentDirty() || hasUnsavedChanges : hasUnsavedChanges,
+                publish: handleLocalPublish,
+              })
+              : sdkConfig.overrides.headerActions}
+          </div>
+        )}
+
+        {!(embeddedStudio && sdkConfig.overrides?.hidePublish) && (
+          isLocalSdkMode ? (
+            <Button
+              size="sm"
+              onClick={handleLocalPublish}
+              disabled={isPublishing}
+            >
+              {isPublishing ? 'Publishing...' : 'Publish'}
+            </Button>
+          ) : (
+            <PublishPopover
+              isPublishing={isPublishing}
+              setIsPublishing={setIsPublishing}
+              baseUrl={baseUrl}
+              publishedUrl={publishedUrl}
+              onPublishSuccess={onPublishSuccess}
+            />
+          )
+        )}
 
       </div>
     </header>

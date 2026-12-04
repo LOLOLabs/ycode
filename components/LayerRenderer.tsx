@@ -50,6 +50,7 @@ import LoadMoreCollection from '@/components/LoadMoreCollection';
 import FilterableCollection from '@/components/FilterableCollection';
 import LocaleSelector from '@/components/layers/LocaleSelector';
 import { usePagesStore } from '@/stores/usePagesStore';
+import { getYcodeSdkConfig } from '@/lib/sdk-runtime';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { generateLinkHref, resolveLinkAttrs, isLinkAtCollectionBoundary, isLinkToCurrentPage, type LinkResolutionContext, type ResolvedAsset } from '@/lib/link-utils';
 import { stripDisplayNoneClasses } from '@/lib/animation-display';
@@ -2877,6 +2878,51 @@ const LayerItemImpl: React.FC<{
           }
         }
       };
+    }
+
+    // SDK Extension: registered custom host/plugin React blocks
+    if (layer.blockType) {
+      const BlockComponent = getYcodeSdkConfig().blockRenderers[layer.blockType];
+      return (
+        <Tag {...elementProps}>
+          {BlockComponent ? (
+            <BlockComponent
+              layer={effectiveLayer as any}
+              props={effectiveLayer.blockProps ?? {}}
+              isEditing={isEditMode}
+            >
+              {effectiveChildren && effectiveChildren.length > 0 ? (
+                <LayerRenderer
+                  layers={effectiveChildren}
+                  onLayerClick={onLayerClick}
+                  onLayerUpdate={onLayerUpdate}
+                  onLayerHover={onLayerHover}
+                  selectedLayerId={selectedLayerId}
+                  hoveredLayerId={hoveredLayerId}
+                  isEditMode={isEditMode}
+                  isPublished={isPublished}
+                  enableDragDrop={enableDragDrop}
+                  activeLayerId={activeLayerId}
+                  projected={projected}
+                  pageId={pageId}
+                  collectionItemData={collectionLayerData}
+                  collectionItemId={collectionLayerItemId}
+                  layerDataMap={effectiveLayerDataMap}
+                  pageCollectionItemId={pageCollectionItemId}
+                  pageCollectionItemData={pageCollectionItemData}
+                  pageCollectionSortedItemIds={pageCollectionSortedItemIds}
+                  pages={pages}
+                  folders={folders}
+                />
+              ) : null}
+            </BlockComponent>
+          ) : (
+            <div className="p-3 border border-dashed border-slate-400 rounded text-xs text-slate-500">
+              Custom Block: {layer.blockType}
+            </div>
+          )}
+        </Tag>
+      );
     }
 
     // Handle icon layers (check layer.name, not htmlTag since settings.tag might be 'div')

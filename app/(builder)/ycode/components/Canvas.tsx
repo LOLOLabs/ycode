@@ -914,19 +914,42 @@ const Canvas = React.memo(function Canvas({
   }, [iframeReady, onDeleteLayer, onResetZoom, onZoomIn, onZoomOut, onZoomToFit, onAutofit, onUndo, onRedo]);
 
   // Handle any click inside the iframe (capture phase to run before stopPropagation)
+  // Also block native `<a href>` navigation and `<form>` submissions from custom host React blocks
+  // so clicking a link inside an embedded block never navigates the canvas iframe.
   useEffect(() => {
     if (!iframeReady || !iframeRef.current) return;
 
     const doc = iframeRef.current.contentDocument;
     if (!doc) return;
 
-    const handleClick = () => {
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('a[href], area[href]')) {
+        e.preventDefault();
+      }
       onCanvasClick?.();
+    };
+
+    const handleAuxClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest?.('a[href], area[href]')) {
+        e.preventDefault();
+      }
+    };
+
+    const handleSubmit = (e: Event) => {
+      e.preventDefault();
     };
 
     // Use capture phase to ensure we catch clicks before stopPropagation
     doc.addEventListener('click', handleClick, true);
-    return () => doc.removeEventListener('click', handleClick, true);
+    doc.addEventListener('auxclick', handleAuxClick, true);
+    doc.addEventListener('submit', handleSubmit, true);
+    return () => {
+      doc.removeEventListener('click', handleClick, true);
+      doc.removeEventListener('auxclick', handleAuxClick, true);
+      doc.removeEventListener('submit', handleSubmit, true);
+    };
   }, [iframeReady, onCanvasClick]);
 
   // Content size reporting (height always, width when callback provided)

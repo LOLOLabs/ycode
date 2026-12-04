@@ -504,6 +504,11 @@ export interface Layer {
   // Interactions / Animations (new structured approach)
   interactions?: LayerInteraction[];
 
+  // SDK Extensions: custom registered React blocks & plugin metadata
+  blockType?: string;
+  blockProps?: Record<string, unknown>;
+  pluginData?: Record<string, unknown>;
+
   // SSR-only property for resolved collection items
   _collectionItems?: CollectionItemWithValues[];
   // SSR-only property for collection item values (used for visibility filtering)

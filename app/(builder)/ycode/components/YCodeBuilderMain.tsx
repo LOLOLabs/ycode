@@ -35,6 +35,7 @@ import MigrationChecker from '@/components/MigrationChecker';
 import BuilderLoading from '@/components/BuilderLoading';
 import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { checkCircularReference, detachSpecificLayerFromComponent } from '@/lib/component-utils';
 
 // Right sidebar is always visible in editor mode - load eagerly to avoid delay
@@ -117,7 +118,8 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
 
   // Agent can be turned off in Settings → Agent; the builder then only shows
   // manual mode (RightPanel handles its own fallback, this gates the CMS panel).
-  const agentEnabled = useAgentSettingsStore((state) => state.status?.agentEnabled ?? true);
+  const agentSettingEnabled = useAgentSettingsStore((state) => state.status?.agentEnabled ?? true);
+  const agentEnabled = agentSettingEnabled && (!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('ai-agent'));
   const canEditStructureRef = useRef(canEditStructure);
   canEditStructureRef.current = canEditStructure;
 
@@ -248,7 +250,7 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
       const targetPageId = currentPageId || pages[0]?.id;
       if (targetPageId) {
         navigateToLayers(targetPageId);
-      } else {
+      } else if (!isYcodeSdkEmbedded()) {
         router.replace('/ycode');
       }
     }
@@ -513,6 +515,12 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
   const [supabaseConfigured, setSupabaseConfigured] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if (isYcodeSdkEmbedded()) {
+      setSupabaseConfigured(true);
+      setMigrationsComplete(true);
+      return;
+    }
+
     const checkSupabaseConfig = async () => {
       try {
         const response = await fetch('/ycode/api/setup/status');
@@ -533,7 +541,7 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
     };
 
     checkSupabaseConfig();
-  }, [router]);
+  }, [router, setMigrationsComplete]);
 
   // Sync viewportMode with activeBreakpoint in store
   useEffect(() => {
@@ -2165,18 +2173,20 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
     components,
   ]);
 
+  const isEmbedded = isYcodeSdkEmbedded();
+
   // Show loading screen while checking Supabase config
   if (supabaseConfigured === null) {
     return <BuilderLoading message="Checking configuration..." />;
   }
 
   // Show loading screen while checking authentication
-  if (!authInitialized) {
+  if (!isEmbedded && !authInitialized) {
     return <BuilderLoading message="Checking authentication..." />;
   }
 
   // Show login form if not authenticated
-  if (!user) {
+  if (!isEmbedded && !user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-neutral-950 py-10">
 
@@ -2285,7 +2295,7 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
   // Authenticated - show builder (only after migrations AND data preload complete)
   return (
     <>
-      <div className="h-screen flex flex-col">
+      <div className={isYcodeSdkEmbedded() ? 'h-full flex flex-col' : 'h-screen flex flex-col'}>
       {/* Top Header Bar */}
       <HeaderBar
         user={user}
@@ -2348,29 +2358,31 @@ export default function YCodeBuilder({ children }: YCodeBuilderProps = {} as YCo
               />
             </div>
 
-            {/* CMS View - kept mounted for instant switching */}
-            <div className={activeTab === 'cms' ? 'flex flex-1 min-w-0 overflow-hidden' : 'hidden'}>
-              <Suspense fallback={null}>
-                <CMS />
-              </Suspense>
-              {!isEditor && agentEnabled && (
-                <ResizableSidebar
-                  side="right"
-                  storageKey="ycode-sidebar-width-right-cms"
-                  className="h-full"
-                >
-                  <div className="w-full h-full bg-background border-l flex flex-col overflow-hidden">
-                    <div className="px-4 pt-4 shrink-0">
-                      <div className="flex h-8 items-center">
-                        <span className="text-xs font-medium">Agent</span>
+            {/* CMS View - kept mounted for instant switching when enabled */}
+            {(!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('cms')) && (
+              <div className={activeTab === 'cms' ? 'flex flex-1 min-w-0 overflow-hidden' : 'hidden'}>
+                <Suspense fallback={null}>
+                  <CMS />
+                </Suspense>
+                {!isEditor && agentEnabled && (
+                  <ResizableSidebar
+                    side="right"
+                    storageKey="ycode-sidebar-width-right-cms"
+                    className="h-full"
+                  >
+                    <div className="w-full h-full bg-background border-l flex flex-col overflow-hidden">
+                      <div className="px-4 pt-4 shrink-0">
+                        <div className="flex h-8 items-center">
+                          <span className="text-xs font-medium">Agent</span>
+                        </div>
+                        <hr className="mt-4" />
                       </div>
-                      <hr className="mt-4" />
+                      <AiChatPanel embedded />
                     </div>
-                    <AiChatPanel embedded />
-                  </div>
-                </ResizableSidebar>
-              )}
-            </div>
+                  </ResizableSidebar>
+                )}
+              </div>
+            )}
 
             {/* Design View - kept mounted for instant switching */}
             <div className={activeTab !== 'cms' ? 'contents' : 'hidden'}>

@@ -16,6 +16,7 @@ import {
 } from 'swiper/modules';
 import type { SwiperOptions } from 'swiper/types';
 import type { Breakpoint, ResponsiveNumber, SliderSettings, SwiperAnimationEffect } from '@/types';
+import { isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 
 /** Desktop-first fallback chain: a breakpoint inherits from larger ones when unset */
 const BREAKPOINT_FALLBACKS: Record<Breakpoint, Breakpoint[]> = {
@@ -360,10 +361,32 @@ export function syncSliderStateAttributes(swiper: InstanceType<typeof import('sw
   requestAnimationFrame(syncAll);
 }
 
-/** Load minimal Swiper CSS into an iframe document via <link> tag */
+const EMBEDDED_SWIPER_CSS = `
+.swiper-button-lock { display: none !important; }
+.swiper:not(.swiper-cube) .swiper-cube-shadow { display: none !important; }
+.swiper-horizontal { touch-action: pan-y; }
+.swiper-vertical { touch-action: pan-x; }
+.swiper-slide-invisible-blank { visibility: hidden; }
+.swiper { contain: inline-size; }
+.swiper:not(.swiper-cube):not(.swiper-flip):not(.swiper-cards):not(.swiper-3d) > .swiper-wrapper > .swiper-slide { height: auto; }
+.swiper-autoheight, .swiper-autoheight .swiper-slide { height: auto; }
+.swiper-autoheight .swiper-wrapper { align-items: flex-start; transition-property: transform, height; }
+.swiper-backface-hidden .swiper-slide { transform: translateZ(0); backface-visibility: hidden; }
+.swiper-fade .swiper-slide { pointer-events: none; transition-property: opacity; }
+.swiper-fade .swiper-slide-active { pointer-events: auto; }
+`;
+
+/** Load minimal Swiper CSS into an iframe document via <link> tag (or inline <style> when embedded) */
 export function loadSwiperCss(doc: Document) {
   const id = 'ycode-swiper-css';
   if (doc.getElementById(id)) return;
+  if (isYcodeSdkEmbedded()) {
+    const style = doc.createElement('style');
+    style.id = id;
+    style.textContent = EMBEDDED_SWIPER_CSS;
+    doc.head.appendChild(style);
+    return;
+  }
   const link = doc.createElement('link');
   link.id = id;
   link.rel = 'stylesheet';

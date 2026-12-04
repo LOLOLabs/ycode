@@ -20,6 +20,7 @@ import { useCollectionsStore } from '@/stores/useCollectionsStore';
 import { Separator } from '@/components/ui/separator';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { generateUniqueSlug, generateUniqueFolderSlug, getNextNumberFromNames, getParentContextFromSelection, calculateNextOrder, findNextSelection } from '@/lib/page-utils';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import type { StatusAction } from '@/lib/collection-field-utils';
 
 export interface LeftSidebarPagesHandle {
@@ -815,36 +816,38 @@ const LeftSidebarPages = React.forwardRef<LeftSidebarPagesHandle, LeftSidebarPag
                   <Icon name="page" className="size-3 opacity-60" />
                   Regular
                 </DropdownMenuItem>
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>
-                    <Icon name="dynamicPage" className="size-3 opacity-60" />
-                    CMS
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {collections.length > 0 ? (
-                      collections.map(collection => (
-                        <DropdownMenuItem key={collection.id} onClick={() => handleAddPage(collection.id)}>
+                {(!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('cms')) && (
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <Icon name="dynamicPage" className="size-3 opacity-60" />
+                      CMS
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                      {collections.length > 0 ? (
+                        collections.map(collection => (
+                          <DropdownMenuItem key={collection.id} onClick={() => handleAddPage(collection.id)}>
+                            <Icon name="database" className="size-3 opacity-60" />
+                            {collection.name}
+                          </DropdownMenuItem>
+                        ))
+                      ) : (
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            // Match the header CMS button: the view follows the
+                            // sidebar tab, not the URL alone.
+                            const { setActiveSidebarTab, setLastDesignUrl } = useEditorStore.getState();
+                            setLastDesignUrl(window.location.pathname + window.location.search);
+                            setActiveSidebarTab('cms');
+                            navigateToCollections();
+                          }}
+                        >
                           <Icon name="database" className="size-3 opacity-60" />
-                          {collection.name}
+                          Add a collection
                         </DropdownMenuItem>
-                      ))
-                    ) : (
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          // Match the header CMS button: the view follows the
-                          // sidebar tab, not the URL alone.
-                          const { setActiveSidebarTab, setLastDesignUrl } = useEditorStore.getState();
-                          setLastDesignUrl(window.location.pathname + window.location.search);
-                          setActiveSidebarTab('cms');
-                          navigateToCollections();
-                        }}
-                      >
-                        <Icon name="database" className="size-3 opacity-60" />
-                        Add a collection
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
+                      )}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleAddFolder}>
                   <Icon name="folder" className="size-3 opacity-60" />

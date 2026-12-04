@@ -37,6 +37,8 @@ import Image from 'next/image';
 import { getLayerFromTemplate, getBlockName, getBlockIcon, getLayoutTemplate, getLayoutCategory, getLayoutPreviewImage, getLayoutsByCategory, getAllLayoutKeys } from '@/lib/templates/blocks';
 import { DEFAULT_ASSETS } from '@/lib/asset-constants';
 import { canHaveChildren, assignOrderClassToNewLayer, collectAllSettingsIds, generateUniqueSettingsId, findLayerById } from '@/lib/layer-utils';
+import { createBlockLayer, insertLayer } from '@ycode/core';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { checkCircularReference, isCircularComponentReference } from '@/lib/component-utils';
 import {
   getComponentFolderKey,
@@ -1668,6 +1670,55 @@ export default function ElementLibrary({ isOpen, onClose, liveLayerUpdates }: El
     );
   };
 
+  const sdkConfig = getYcodeSdkConfig();
+  const sdkBlocks = sdkConfig.blocks;
+  const embeddedStudio = isYcodeSdkEmbedded();
+  const showCmsElements = !embeddedStudio || sdkConfig.enabledPlugins.has('cms');
+  const showFormElements = !embeddedStudio || sdkConfig.enabledPlugins.has('forms');
+  const showLocaleElements = !embeddedStudio || sdkConfig.enabledPlugins.has('localization');
+
+  const visibleElementCategories: Record<string, string[]> = embeddedStudio
+    ? Object.fromEntries(
+      Object.entries(elementCategories)
+        .filter(([categoryName]) => !(categoryName === 'Form' && !showFormElements))
+        .map(([categoryName, items]) => [
+          categoryName,
+          items.filter((item) => {
+            if (item === 'collection' && !showCmsElements) return false;
+            if (item === 'localeSelector' && !showLocaleElements) return false;
+            return true;
+          }),
+        ])
+        .filter(([, items]) => items.length > 0),
+    )
+    : elementCategories;
+
+  const handleAddCustomBlock = (blockType: string) => {
+    const blockDef = sdkBlocks.find((b) => b.type === blockType);
+    if (!blockDef) return;
+    const newBlockLayer = createBlockLayer(blockDef) as unknown as Layer;
+    const selectedLayerId = useEditorStore.getState().selectedLayerId;
+
+    if (editingComponentId && activeComponentVariantId) {
+      const compLayers = useComponentsStore.getState().componentDrafts[editingComponentId]?.[activeComponentVariantId] || [];
+      const parentId = selectedLayerId || compLayers[0]?.id || 'body';
+      const next = insertLayer(compLayers as any, parentId, newBlockLayer as any) as unknown as Layer[];
+      updateComponentDraft(editingComponentId, activeComponentVariantId, next);
+      setSelectedLayerId(newBlockLayer.id);
+      onClose();
+      return;
+    }
+
+    if (!currentPageId) return;
+    const draft = usePagesStore.getState().draftsByPageId[currentPageId];
+    const currentLayers = draft?.layers || [];
+    const parentId = selectedLayerId || currentLayers[0]?.id || 'body';
+    const next = insertLayer(currentLayers as any, parentId, newBlockLayer as any) as unknown as Layer[];
+    setDraftLayers(currentPageId, next);
+    setSelectedLayerId(newBlockLayer.id);
+    onClose();
+  };
+
   return (
     <div
       className={cn(
@@ -1701,7 +1752,59 @@ export default function ElementLibrary({ isOpen, onClose, liveLayerUpdates }: El
             value="elements" forceMount
             ref={(el) => { tabRefs.current.elements = el; }} className="flex flex-col divide-y overflow-y-auto flex-1 px-4 pb-4 no-scrollbar"
           >
-            {Object.entries(elementCategories).map(([categoryName, elements]) => (
+            {sdkBlocks.length > 0 && (() => {
+              const blockByType = new Map(sdkBlocks.map((b) => [b.type, b]));
+              const assigned = new Set<string>();
+              const groups: Array<{ title: string; items: typeof sdkBlocks }> = [];
+
+              for (const cat of sdkConfig.componentCategories) {
+                const items = cat.components
+                  .map((name) => blockByType.get(name))
+                  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+                if (items.length > 0) {
+                  items.forEach((b) => assigned.add(b.type));
+                  groups.push({ title: cat.title, items });
+                }
+              }
+
+              const byCategory = new Map<string, typeof sdkBlocks>();
+              for (const block of sdkBlocks) {
+                if (assigned.has(block.type)) continue;
+                const catTitle = block.category || 'Custom Blocks';
+                const list = byCategory.get(catTitle) ?? [];
+                list.push(block);
+                byCategory.set(catTitle, list);
+              }
+              for (const [title, items] of byCategory.entries()) {
+                groups.push({ title, items });
+              }
+
+              return groups.map((group) => (
+                <div key={`sdk-cat-${group.title}`} className="flex flex-col pb-5">
+                  <header className="py-5">
+                    <Label>{group.title}</Label>
+                  </header>
+                  <div className="grid grid-cols-2 gap-2">
+                    {group.items.map((block) => (
+                      <Button
+                        key={block.type}
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        className="justify-start gap-2 h-9 px-2.5 truncate"
+                        title={block.description || block.label}
+                        onClick={() => handleAddCustomBlock(block.type)}
+                      >
+                        <Icon name="box" className="size-3.5 shrink-0 opacity-70" />
+                        <span className="truncate">{block.label}</span>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ));
+            })()}
+
+            {Object.entries(visibleElementCategories).map(([categoryName, elements]) => (
               <div key={categoryName} className="flex flex-col pb-5">
                 <header className="py-5">
                   <Label>{categoryName}</Label>
@@ -1748,6 +1851,7 @@ export default function ElementLibrary({ isOpen, onClose, liveLayerUpdates }: El
                       <div className={cn('grid grid-cols-1 gap-1.5 pb-5', isCollapsed && 'hidden')}>
                       {layoutKeys.map((layoutKey) => {
                         const previewImage = getLayoutPreviewImage(layoutKey);
+                        const embeddedStudio = isYcodeSdkEmbedded();
 
                         return (
                           <ContextMenu key={layoutKey}>
@@ -1761,15 +1865,33 @@ export default function ElementLibrary({ isOpen, onClose, liveLayerUpdates }: El
                                 onDragStart={handleElementDragStart}
                                 variant="card"
                               >
-                                {previewImage && (
-                                  <Image
-                                    src={previewImage}
-                                    width={640}
-                                    height={262}
-                                    alt="Layout preview"
-                                    loading="eager"
-                                    className="object-contain w-full h-full rounded pointer-events-none"
-                                  />
+                                {embeddedStudio ? (
+                                  <div className="flex flex-col justify-between w-full h-full px-3 py-2.5 text-left pointer-events-none select-none">
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="text-[11px] font-medium capitalize text-foreground/90 truncate">
+                                        {layoutKey.replace(/-/g, ' ')}
+                                      </span>
+                                      <span className="text-[9px] uppercase tracking-wider text-muted-foreground shrink-0">
+                                        {category}
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-col gap-1.5 opacity-60">
+                                      <div className="h-1.5 w-2/3 rounded-full bg-foreground/25" />
+                                      <div className="h-1.5 w-full rounded-full bg-foreground/15" />
+                                      <div className="h-1.5 w-4/5 rounded-full bg-foreground/15" />
+                                    </div>
+                                  </div>
+                                ) : (
+                                  previewImage && (
+                                    <Image
+                                      src={previewImage}
+                                      width={640}
+                                      height={262}
+                                      alt="Layout preview"
+                                      loading="eager"
+                                      className="object-contain w-full h-full rounded pointer-events-none"
+                                    />
+                                  )
                                 )}
                               </ElementButton>
                             </ContextMenuTrigger>

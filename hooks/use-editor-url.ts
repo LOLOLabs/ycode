@@ -1,9 +1,20 @@
 'use client';
 
 import { usePathname, useSearchParams, useRouter } from 'next/navigation';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useEditorStore } from '@/stores/useEditorStore';
 import { useCollectionsStore } from '@/stores/useCollectionsStore';
+import { isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
+
+const SDK_URL_EVENT = 'ycode-sdk-url-change';
+
+function pushEmbeddedQuery(params: URLSearchParams): void {
+  if (typeof window === 'undefined') return;
+  const query = params.toString();
+  const nextUrl = `${window.location.pathname}${query ? `?${query}` : ''}`;
+  window.history.replaceState(null, '', nextUrl);
+  window.dispatchEvent(new CustomEvent(SDK_URL_EVENT));
+}
 
 /**
  * Update URL query parameter using browser history API
@@ -64,9 +75,90 @@ export function useEditorUrl() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const embedded = isYcodeSdkEmbedded();
+  const [embeddedTick, setEmbeddedTick] = useState(0);
+
+  useEffect(() => {
+    if (!embedded || typeof window === 'undefined') return;
+    const onChange = () => setEmbeddedTick((n) => n + 1);
+    window.addEventListener(SDK_URL_EVENT, onChange);
+    return () => window.removeEventListener(SDK_URL_EVENT, onChange);
+  }, [embedded]);
 
   // Parse current URL to determine state
   const urlState = useMemo((): EditorUrlState => {
+    if (embedded) {
+      const sp = typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search)
+        : new URLSearchParams(searchParams?.toString() || '');
+      const mode = sp.get('ycode_mode') as EditorRouteType;
+      const resourceId = sp.get('ycode_id');
+      const viewParam = sp.get('view');
+      const rightTabParam = sp.get('tab');
+      const layerParam = sp.get('layer');
+      const variantParam = sp.get('variant');
+      const editParam = sp.get('edit');
+
+      if (mode === 'page') {
+        return {
+          type: 'page',
+          resourceId,
+          isEditing: sp.has('edit'),
+          tab: editParam && editParam !== 'general' ? (editParam as PageSettingsTab) : null,
+          page: null,
+          sidebarTab: 'pages',
+          view: viewParam as 'desktop' | 'tablet' | 'mobile' | null,
+          rightTab: rightTabParam as 'design' | 'settings' | 'interactions' | null,
+          layerId: layerParam,
+        };
+      }
+      if (mode === 'collection') {
+        const pageParam = sp.get('page');
+        const limitParam = sp.get('limit');
+        return {
+          type: 'collection',
+          resourceId,
+          itemId: sp.has('new') ? 'new' : (editParam || null),
+          tab: null,
+          page: pageParam ? parseInt(pageParam, 10) : null,
+          pageSize: limitParam ? parseInt(limitParam, 10) : null,
+          search: sp.get('search') || null,
+          sidebarTab: 'cms',
+        };
+      }
+      if (mode === 'collections-base') {
+        return {
+          type: 'collections-base',
+          resourceId: null,
+          tab: null,
+          page: null,
+          sidebarTab: 'cms',
+        };
+      }
+      if (mode === 'component') {
+        return {
+          type: 'component',
+          resourceId,
+          tab: null,
+          page: null,
+          sidebarTab: 'layers',
+          rightTab: rightTabParam as 'design' | 'settings' | 'interactions' | null,
+          layerId: layerParam,
+          variantId: variantParam,
+        };
+      }
+      return {
+        type: mode === 'layers' ? 'layers' : null,
+        resourceId,
+        tab: null,
+        page: null,
+        sidebarTab: 'layers',
+        view: viewParam as 'desktop' | 'tablet' | 'mobile' | null,
+        rightTab: rightTabParam as 'design' | 'settings' | 'interactions' | null,
+        layerId: layerParam,
+      };
+    }
+
     // Match new patterns:
     // - /ycode/layers/[id] → layer editing
     // - /ycode/pages/[id] → page view (with optional ?edit query param for settings)
@@ -232,7 +324,7 @@ export function useEditorUrl() {
       page: null,
       sidebarTab: 'layers', // Default
     };
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, embedded, embeddedTick]);
 
   // Navigation helpers
   const navigateToLayers = useCallback(
@@ -248,10 +340,17 @@ export function useEditorUrl() {
       currentParams.set('tab', rightTab || currentParams.get('tab') || 'design');
       currentParams.set('layer', layerId || currentParams.get('layer') || 'body');
 
+      if (embedded) {
+        currentParams.set('ycode_mode', 'layers');
+        currentParams.set('ycode_id', pageId);
+        pushEmbeddedQuery(currentParams);
+        return;
+      }
+
       const query = currentParams.toString();
       router.push(`/ycode/layers/${pageId}?${query}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToPage = useCallback(
@@ -267,10 +366,17 @@ export function useEditorUrl() {
       currentParams.set('tab', rightTab || currentParams.get('tab') || 'design');
       currentParams.set('layer', layerId || currentParams.get('layer') || 'body');
 
+      if (embedded) {
+        currentParams.set('ycode_mode', 'page');
+        currentParams.set('ycode_id', pageId);
+        pushEmbeddedQuery(currentParams);
+        return;
+      }
+
       const query = currentParams.toString();
       router.push(`/ycode/pages/${pageId}?${query}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToPageEdit = useCallback(
@@ -295,10 +401,17 @@ export function useEditorUrl() {
         currentParams.set('edit', 'general'); // Use 'general' for 'general' tab
       }
 
+      if (embedded) {
+        currentParams.set('ycode_mode', 'page');
+        currentParams.set('ycode_id', pageId);
+        pushEmbeddedQuery(currentParams);
+        return;
+      }
+
       const query = currentParams.toString();
       router.push(`/ycode/pages/${pageId}${query ? `?${query}` : ''}`);
     },
-    [router, searchParams]
+    [router, searchParams, embedded]
   );
 
   const navigateToPageLayers = useCallback(
@@ -322,15 +435,27 @@ export function useEditorUrl() {
       if (pageSize !== undefined) {
         params.set('limit', pageSize.toString());
       }
+      if (embedded) {
+        params.set('ycode_mode', 'collection');
+        params.set('ycode_id', collectionId);
+        pushEmbeddedQuery(params);
+        return;
+      }
       const query = params.toString();
       router.push(`/ycode/collections/${collectionId}${query ? `?${query}` : ''}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToCollections = useCallback(() => {
+    if (embedded) {
+      const params = new URLSearchParams();
+      params.set('ycode_mode', 'collections-base');
+      pushEmbeddedQuery(params);
+      return;
+    }
     router.push('/ycode/collections');
-  }, [router]);
+  }, [router, embedded]);
 
   const navigateToCollectionItem = useCallback(
     (collectionId: string, itemRId: string) => {
@@ -340,9 +465,15 @@ export function useEditorUrl() {
       if (currentParams.has('page')) params.set('page', currentParams.get('page')!);
       if (currentParams.has('limit')) params.set('limit', currentParams.get('limit')!);
       if (currentParams.has('search')) params.set('search', currentParams.get('search')!);
+      if (embedded) {
+        params.set('ycode_mode', 'collection');
+        params.set('ycode_id', collectionId);
+        pushEmbeddedQuery(params);
+        return;
+      }
       router.push(`/ycode/collections/${collectionId}?${params.toString()}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToNewCollectionItem = useCallback(
@@ -353,9 +484,15 @@ export function useEditorUrl() {
       if (currentParams.has('page')) params.set('page', currentParams.get('page')!);
       if (currentParams.has('limit')) params.set('limit', currentParams.get('limit')!);
       if (currentParams.has('search')) params.set('search', currentParams.get('search')!);
+      if (embedded) {
+        params.set('ycode_mode', 'collection');
+        params.set('ycode_id', collectionId);
+        pushEmbeddedQuery(params);
+        return;
+      }
       router.push(`/ycode/collections/${collectionId}?${params.toString()}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToComponent = useCallback(
@@ -373,15 +510,26 @@ export function useEditorUrl() {
       const variantToUse = variantId !== undefined ? variantId : currentParams.get('variant');
       if (variantToUse) params.set('variant', variantToUse);
 
+      if (embedded) {
+        params.set('ycode_mode', 'component');
+        params.set('ycode_id', componentId);
+        pushEmbeddedQuery(params);
+        return;
+      }
+
       const query = params.toString();
       router.push(`/ycode/components/${componentId}${query ? `?${query}` : ''}`);
     },
-    [router]
+    [router, embedded]
   );
 
   const navigateToEditor = useCallback(() => {
+    if (embedded) {
+      pushEmbeddedQuery(new URLSearchParams());
+      return;
+    }
     router.push('/ycode');
-  }, [router]);
+  }, [router, embedded]);
 
   const updateQueryParams = useCallback(
     (params: {

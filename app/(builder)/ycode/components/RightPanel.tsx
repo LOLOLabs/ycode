@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { useAgentSettingsStore } from '@/stores/useAgentSettingsStore';
 import { useAiChatStore } from '@/stores/useAiChatStore';
 
@@ -28,7 +29,8 @@ export default function RightPanel({ onLayerUpdate }: RightPanelProps) {
   const isAgent = useAiChatStore((state) => state.isOpen);
   const open = useAiChatStore((state) => state.open);
   const close = useAiChatStore((state) => state.close);
-  const agentEnabled = useAgentSettingsStore((state) => state.status?.agentEnabled ?? true);
+  const agentSettingEnabled = useAgentSettingsStore((state) => state.status?.agentEnabled ?? true);
+  const agentEnabled = agentSettingEnabled && (!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('ai-agent'));
   const loadStatus = useAgentSettingsStore((state) => state.loadStatus);
 
   useEffect(() => {

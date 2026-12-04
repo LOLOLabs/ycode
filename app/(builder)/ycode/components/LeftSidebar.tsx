@@ -20,6 +20,10 @@ import { usePagesStore } from '@/stores/usePagesStore';
 
 // 6. Utils
 import { resetBindingsAfterMove } from '@/lib/layer-utils';
+import {
+  getYcodeSdkConfig,
+  isYcodeSdkEmbedded,
+} from '@/lib/sdk-runtime';
 
 // 5.5 Hooks
 import { useEditorUrl } from '@/hooks/use-editor-url';
@@ -321,7 +325,11 @@ const LeftSidebar = React.memo(function LeftSidebar({
         {/* Tabs */}
         <div className="w-full">
           <Tabs
-            value={activeTab}
+            value={
+              isYcodeSdkEmbedded() && (getYcodeSdkConfig().singleDocument || getYcodeSdkConfig().overrides?.hidePagesTab)
+                ? 'layers'
+                : activeTab
+            }
             onValueChange={async (value) => {
               const newTab = value as EditorTab;
 
@@ -343,7 +351,7 @@ const LeftSidebar = React.memo(function LeftSidebar({
             }}
             className="h-full overflow-hidden gap-0!"
           >
-            {!readOnly && (
+            {!readOnly && !(isYcodeSdkEmbedded() && (getYcodeSdkConfig().singleDocument || getYcodeSdkConfig().overrides?.hidePagesTab)) && (
               <TabsList className="w-full shrink-0">
                 <TabsTrigger value="layers">Layers</TabsTrigger>
                 <TabsTrigger value="pages">Pages</TabsTrigger>

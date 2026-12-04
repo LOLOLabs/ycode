@@ -53,6 +53,7 @@ import { useCanvasTextEditorStore } from '@/stores/useCanvasTextEditorStore';
 
 // 4b. Internal components
 import Canvas from './Canvas';
+import EmbeddedPreviewCanvas from './EmbeddedPreviewCanvas';
 import CanvasBuildSkeleton from './CanvasBuildSkeleton';
 import { CollectionFieldSelector } from './CollectionFieldSelector';
 import AiActivityOverlay from '@/components/AiActivityOverlay';
@@ -64,6 +65,7 @@ import RichTextEditorSheet from './RichTextEditorSheet';
 
 // 6. Utils
 import { buildPreviewAuthRevision, buildLocalizedSlugPath, buildLocalizedDynamicPageUrl } from '@/lib/page-utils';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { exitPreviewOnEscape } from '@/lib/preview-shortcuts';
 import { getTranslationValue, applyCmsTranslations, extractLayerTranslatableItemsShallow } from '@/lib/localisation-utils';
 import { cn } from '@/lib/utils';
@@ -2038,6 +2040,10 @@ const CenterCanvas = React.memo(function CenterCanvas({
 
   // Build preview URL for preview mode
   const previewUrl = useMemo(() => {
+    if (isYcodeSdkEmbedded()) {
+      const sdkCfg = getYcodeSdkConfig();
+      return sdkCfg.previewUrl || sdkCfg.previewBasePath || '';
+    }
     if (!currentPage) return '';
 
     // Error pages use special preview route
@@ -2101,7 +2107,7 @@ const CenterCanvas = React.memo(function CenterCanvas({
   // Reload preview iframe when preview opens, URL changes, or auth settings change.
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   useEffect(() => {
-    if (!isPreviewMode || !previewUrl) return;
+    if (!isPreviewMode || !previewUrl || isYcodeSdkEmbedded()) return;
     const iframe = iframeRef.current;
     if (!iframe) return;
     setIsPreviewLoading(true);
@@ -3114,14 +3120,24 @@ const CenterCanvas = React.memo(function CenterCanvas({
               }}
             >
               {layers.length > 0 && isPreviewMode ? (
-                <iframe
-                  ref={iframeRef}
-                  src={previewUrl}
-                  className="w-full h-full border-0"
-                  title="Preview"
-                  tabIndex={-1}
-                  onLoad={handlePreviewLoad}
-                />
+                isYcodeSdkEmbedded() ? (
+                  <EmbeddedPreviewCanvas
+                    iframeRef={iframeRef}
+                    layers={layers}
+                    pageId={currentPageId ?? 'page_home'}
+                    generatedCss={currentDraft?.generated_css}
+                    onReady={handlePreviewLoad}
+                  />
+                ) : (
+                  <iframe
+                    ref={iframeRef}
+                    src={previewUrl}
+                    className="w-full h-full border-0"
+                    title="Preview"
+                    tabIndex={-1}
+                    onLoad={handlePreviewLoad}
+                  />
+                )
               ) : layers.length === 0 && isPreviewMode ? (
                 <div className="w-full h-full flex items-center justify-center p-12">
                   <div className="text-center max-w-md">
