@@ -1,0 +1,50 @@
+{
+  "name": "@lololabs/ycode-next",
+  "version": "0.1.0",
+  "description": "Next.js App Router adapter for the Ycode Visual Website Builder SDK (catch-all API handler, SSR page loader, and Tailwind CSS compiler)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/next"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lololabs/ycode-core": "0.1.0",
+    "@lololabs/ycode-react": "0.1.0"
+  },
+  "peerDependencies": {
+    "next": ">=15.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "tailwindcss": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": { "optional": true }
+  }
+}

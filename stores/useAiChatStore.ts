@@ -11,6 +11,12 @@ import { useComponentsStore } from '@/stores/useComponentsStore';
 import { useCollectionsStore } from '@/stores/useCollectionsStore';
 import { useEditorStore } from '@/stores/useEditorStore';
 import { usePagesStore } from '@/stores/usePagesStore';
+import {
+  getYcodeSdkConfig,
+  isYcodeSdkEmbedded,
+  updateLocalDocumentLayers,
+  upsertLocalDocumentComponent,
+} from '@/lib/sdk-runtime';
 import type { Component, ComponentVariant, Layer } from '@/types';
 
 /** A tool the agent invoked during an assistant turn, shown as a status line. */
@@ -1186,6 +1192,9 @@ function applyEvent(
           }
         })();
       }
+      if (isYcodeSdkEmbedded() && getYcodeSdkConfig().mode === 'local') {
+        updateLocalDocumentLayers(event.layers, { pageId: event.pageId, generatedCss: event.generatedCss });
+      }
       // Load any assets these layers reference that aren't cached yet (e.g.
       // images the AI just uploaded) so they show without a manual refresh.
       void syncLayerAssets(event.layers);
@@ -1216,6 +1225,9 @@ function applyEvent(
         layers: event.variants[0]?.layers ?? existing?.layers ?? [],
       };
       componentsStore.applyServerComponent(merged);
+      if (isYcodeSdkEmbedded() && getYcodeSdkConfig().mode === 'local') {
+        upsertLocalDocumentComponent(merged);
+      }
       // Load any assets referenced by the new component layers so they show
       // without a manual refresh.
       for (const variant of event.variants) {

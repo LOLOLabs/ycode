@@ -1,0 +1,62 @@
+{
+  "name": "@lololabs/ycode-plugin-ai",
+  "version": "0.1.0",
+  "description": "Plugin-aware AI Agent for the Ycode Visual Website Builder SDK (UI chat sidebar, headless runtime, and multi-provider LLM adapters)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/plugin-ai"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js",
+      "require": "./dist/server.cjs"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js",
+      "require": "./dist/client.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lololabs/ycode-core": "0.1.0",
+    "zod": ">=4.0.0"
+  },
+  "peerDependencies": {
+    "@anthropic-ai/sdk": ">=0.50.0",
+    "@google/genai": ">=1.0.0",
+    "@lololabs/ycode-react": "0.1.0",
+    "lucide-react": ">=0.400.0",
+    "openai": ">=4.0.0",
+    "react": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@anthropic-ai/sdk": { "optional": true },
+    "@google/genai": { "optional": true },
+    "@lololabs/ycode-react": { "optional": true },
+    "lucide-react": { "optional": true },
+    "openai": { "optional": true },
+    "react": { "optional": true }
+  }
+}

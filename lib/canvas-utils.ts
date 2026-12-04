@@ -2,6 +2,39 @@
  * Canvas configuration constants and shared utilities
  */
 
+import { isYcodeSdkEmbedded } from './sdk-runtime';
+
+const EMBEDDED_CANVAS_CSS = `
+.ycode-selected { outline: 1px solid #0b7efd !important; outline-offset: -1px; }
+.ycode-selected-purple { outline: 2px solid #a855f7 !important; outline-offset: -2px; }
+.ycode-hover { outline: 1px solid #0b7efd !important; outline-offset: -1px; }
+.ycode-hover-purple { outline: 1px solid rgba(168, 85, 247, 0.3) !important; outline-offset: -1px; }
+.ycode-component-hover { outline: 2px solid rgba(168, 85, 247, 0.5) !important; outline-offset: -2px; }
+.ycode-editing { outline: 1px solid #0b7efd !important; outline-offset: -1px; }
+.ycode-drop-target { outline: 2px solid #3b82f6 !important; outline-offset: -2px; background-color: rgba(59, 130, 246, 0.05) !important; }
+#canvas-body, #canvas-body *, .ycode-layer, .ycode-layer * { cursor: default !important; }
+.ycode-layer:empty:not(input):not(select):not(textarea):not(img):not(br):not(hr):not([data-has-visual])::before {
+  content: ' '; display: block; background-color: rgb(191 219 254 / 0.1);
+  border: 1px dashed rgb(59 130 246 / 0.5); border-radius: 0.125rem;
+  color: rgb(59 130 246); font-size: 0.75rem; padding: 2rem; text-align: center;
+  width: 100%; height: 100%; min-height: 3rem;
+}
+[data-icon]:not(.hidden) { display: inline-block; }
+[data-icon] svg { width: 100%; height: 100%; display: block; }
+[data-icon] [fill]:not([fill="none"]) { fill: currentColor; }
+[data-icon] [stroke]:not([stroke="none"]), [data-icon] [stroke-width] { stroke: currentColor; }
+[data-gsap-hidden] { display: none !important; }
+#canvas-body { height: 100%; min-height: 100%; }
+.gap-indicator-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+.gap-indicator { position: fixed; pointer-events: auto; cursor: ns-resize; display: flex; align-items: center; justify-content: center; z-index: 9999; }
+.gap-indicator-marker { width: 20px; height: 2px; background-color: #ec4899; border-radius: 20px; pointer-events: none; }
+.ycode-text-editor { width: 100%; outline: 1px solid #0b7efd !important; outline-offset: 0 !important; cursor: text !important; }
+.ycode-text-editor * { cursor: text !important; }
+.ycode-text-editor img.ProseMirror-separator, .ycode-text-editor br.ProseMirror-trailingBreak { display: inline !important; }
+input, select, textarea { appearance: none; -webkit-appearance: none; }
+input:focus, textarea:focus, select:focus, button:focus { outline: none !important; }
+`;
+
 /**
  * Border/padding around the iframe canvas (in pixels)
  * Applied on all sides (top, right, bottom, left)
@@ -317,7 +350,7 @@ export function getCanvasIframeHtml(mountId: string = 'canvas-mount'): string {
       background-size: 16px 16px !important;
     }
   </style>
-  <link rel="stylesheet" href="/canvas.css?v=0.2.1.4">
+  ${isYcodeSdkEmbedded() ? `<style>${EMBEDDED_CANVAS_CSS}</style>` : '<link rel="stylesheet" href="/canvas.css?v=0.2.1.4">'}
   <style id="ycode-viewport-overrides">
     /* Dynamically populated: overrides vh/svh/dvh/lvh with fixed px values */
   </style>

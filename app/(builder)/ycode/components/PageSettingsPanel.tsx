@@ -47,6 +47,7 @@ import { useEditorStore } from '@/stores/useEditorStore';
 import RichTextEditor from './RichTextEditor';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { getFieldIcon, IMAGE_FIELD_TYPES, RICH_TEXT_FIELD_TYPES, type FieldGroup as CollectionFieldGroup } from '@/lib/collection-field-utils';
 import CodeEditorFieldVariables from './CodeEditorFieldVariables';
 
@@ -1536,44 +1537,48 @@ const PageSettingsPanel = React.forwardRef<PageSettingsPanelHandle, PageSettings
                       </Field>
                     )}
 
-                    <Field orientation="horizontal" className="flex flex-row-reverse!">
-                      <FieldContent>
-                        <FieldLabel htmlFor="passwordProtected">
-                          Password protected
-                        </FieldLabel>
-                        <FieldDescription>
-                          Restrict access to this page. Setting a password will override any password set on a parent folder. Passwords are case-sensitive.
-                        </FieldDescription>
-                      </FieldContent>
-                      <Checkbox
-                        id="passwordProtected"
-                        checked={authEnabled}
-                        onCheckedChange={(checked) => setAuthEnabled(checked === true)}
-                        disabled={isErrorPage}
-                      />
-                    </Field>
-
-                    {authEnabled && (
-                      <Field>
-                        <FieldLabel>Password</FieldLabel>
-                        <div className="flex gap-1.5">
-                          <Input
-                            type={showPassword ? 'text' : 'password'}
-                            value={authPassword}
-                            onChange={(e) => setAuthPassword(e.target.value)}
-                            placeholder="Enter password"
+                    {(!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('password-protection')) && (
+                      <>
+                        <Field orientation="horizontal" className="flex flex-row-reverse!">
+                          <FieldContent>
+                            <FieldLabel htmlFor="passwordProtected">
+                              Password protected
+                            </FieldLabel>
+                            <FieldDescription>
+                              Restrict access to this page. Setting a password will override any password set on a parent folder. Passwords are case-sensitive.
+                            </FieldDescription>
+                          </FieldContent>
+                          <Checkbox
+                            id="passwordProtected"
+                            checked={authEnabled}
+                            onCheckedChange={(checked) => setAuthEnabled(checked === true)}
+                            disabled={isErrorPage}
                           />
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            className="w-18"
-                            onClick={() => setShowPassword(!showPassword)}
-                          >
-                            {showPassword ? 'Hide' : 'Show'}
-                          </Button>
-                        </div>
-                      </Field>
+                        </Field>
+
+                        {authEnabled && (
+                          <Field>
+                            <FieldLabel>Password</FieldLabel>
+                            <div className="flex gap-1.5">
+                              <Input
+                                type={showPassword ? 'text' : 'password'}
+                                value={authPassword}
+                                onChange={(e) => setAuthPassword(e.target.value)}
+                                placeholder="Enter password"
+                              />
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="w-18"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? 'Hide' : 'Show'}
+                              </Button>
+                            </div>
+                          </Field>
+                        )}
+                      </>
                     )}
 
                     <Field orientation="horizontal" className="flex flex-row-reverse!">

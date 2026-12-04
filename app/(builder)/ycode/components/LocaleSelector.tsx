@@ -15,6 +15,7 @@ import {
 import Icon from '@/components/ui/icon';
 import { useLocalisationStore } from '@/stores/useLocalisationStore';
 import { useRole } from '@/hooks/use-role';
+import { isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 
 /**
  * Locale switcher for the header. Kept as its own memoized component that only
@@ -44,7 +45,7 @@ function LocaleSelectorComponent() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {canManageSettings && !pathname?.startsWith('/ycode/localization') && (
+        {canManageSettings && !isYcodeSdkEmbedded() && !pathname?.startsWith('/ycode/localization') && (
           <>
             <DropdownMenuItem onClick={() => router.push('/ycode/localization')}>
               Manage locales & translations

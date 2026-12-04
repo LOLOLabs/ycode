@@ -1,0 +1,43 @@
+name: Publish SDK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'sdk-v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@lololabs'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build SDK packages
+        run: npm run sdk:build
+
+      - name: Type-check SDK packages
+        run: npm run sdk:type-check
+
+      - name: Test SDK packages
+        run: npm run sdk:test
+
+      - name: Publish SDK packages to GitHub Packages
+        run: npm run sdk:publish

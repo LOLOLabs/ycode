@@ -103,6 +103,8 @@ import { buildDesign } from '@/lib/import/design';
 import { getDesignPanelSource } from '@/lib/design-property-source';
 import { DesignPropertySourceProvider } from '@/lib/design-property-source-context';
 import { cn } from '@/lib/utils';
+import { createStudioPluginApi, getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
+import { insertLayer as sdkInsertLayer, createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer } from '@lololabs/ycode-core';
 import { isFieldVariable, getCollectionVariable, findParentCollectionLayer, findAllParentCollectionLayers, isTextEditable, isTextContentLayer, isRichTextLayer, isHeadingLayer, findLayerWithParent, resetBindingsOnCollectionSourceChange, isInputInsideFilter, resolveFilterInputId, getLayerIndexes, indexedFindLayerById, indexedFindLayerWithParent, indexedFindParentCollectionLayer, indexedGetAncestors } from '@/lib/layer-utils';
 import { sanitizePaginationParamName, stripLayerPrefix } from '@/lib/pagination-url-utils';
 import { detachSpecificLayerFromComponent } from '@/lib/component-utils';
@@ -2677,8 +2679,8 @@ const RightSidebar = React.memo(function RightSidebar({
               </SettingsPanel>
             )}
 
-            {/* Collection Binding Panel - only show for collection layers (hide when optionsSource manages it) */}
-            {selectedLayer && getCollectionVariable(selectedLayer) && !selectedLayer.settings?.optionsSource && (
+            {/* Collection Binding Panel - only show for collection layers when CMS is enabled */}
+            {(!isYcodeSdkEmbedded() || getYcodeSdkConfig().enabledPlugins.has('cms')) && selectedLayer && getCollectionVariable(selectedLayer) && !selectedLayer.settings?.optionsSource && (
               <SettingsPanel
                 title="CMS"
                 isOpen={collectionBindingOpen}
@@ -3289,6 +3291,241 @@ const RightSidebar = React.memo(function RightSidebar({
                 disabled={isLockedByOther}
               />
             )}
+
+            {/* SDK Custom Block Props Editor */}
+            {!isLocalizing && selectedLayer?.blockType && (() => {
+              const sdkCfg = getYcodeSdkConfig();
+              const blockDef = sdkCfg.blocks.find((b) => b.type === selectedLayer.blockType);
+              if (!blockDef?.propsSchema) return null;
+              return (
+                <SettingsPanel
+                  title={`${blockDef.label} Props`}
+                  isOpen
+                  onToggle={() => {}}
+                >
+                  <div className="flex flex-col gap-3">
+                    {Object.entries(blockDef.propsSchema).map(([propKey, field]) => {
+                      const val = selectedLayer.blockProps?.[propKey] ?? field.defaultValue;
+                      const updateProp = (nextVal: unknown) => {
+                        handleLayerUpdate(selectedLayer.id, {
+                          blockProps: { ...(selectedLayer.blockProps ?? {}), [propKey]: nextVal },
+                        });
+                      };
+                      if (field.type === 'boolean') {
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-center">
+                            <Label variant="muted">{field.label}</Label>
+                            <div className="col-span-2 flex items-center">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(val)}
+                                onChange={(e) => updateProp(e.target.checked)}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'textarea') {
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-start">
+                            <Label variant="muted" className="pt-1.5">{field.label}</Label>
+                            <div className="col-span-2">
+                              <Textarea
+                                value={String(val ?? '')}
+                                onChange={(e) => updateProp(e.target.value)}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'select' && field.options) {
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-center">
+                            <Label variant="muted">{field.label}</Label>
+                            <div className="col-span-2">
+                              <Select
+                                value={String(val ?? '')}
+                                onValueChange={(next) => updateProp(next)}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {field.options.map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'radio' && field.options) {
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-center">
+                            <Label variant="muted">{field.label}</Label>
+                            <div className="col-span-2 flex flex-wrap gap-1">
+                              {field.options.map((opt) => {
+                                const isActive = String(val ?? '') === String(opt.value);
+                                return (
+                                  <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() => updateProp(opt.value)}
+                                    className={`px-2 py-1 text-xs rounded border transition ${
+                                      isActive
+                                        ? 'bg-primary text-primary-foreground border-primary'
+                                        : 'bg-secondary/50 text-muted-foreground border-border hover:text-foreground'
+                                    }`}
+                                  >
+                                    {opt.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'color') {
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-center">
+                            <Label variant="muted">{field.label}</Label>
+                            <div className="col-span-2 flex items-center gap-2">
+                              <input
+                                type="color"
+                                value={String(val || '#000000')}
+                                onChange={(e) => updateProp(e.target.value)}
+                                className="h-7 w-7 shrink-0 rounded border border-border bg-transparent p-0.5 cursor-pointer"
+                              />
+                              <Input
+                                type="text"
+                                placeholder={field.placeholder ?? '#000000'}
+                                value={String(val ?? '')}
+                                onChange={(e) => updateProp(e.target.value)}
+                              />
+                            </div>
+                          </div>
+                        );
+                      }
+                      if (field.type === 'image') {
+                        const imageUrl = String(val ?? '');
+                        return (
+                          <div key={propKey} className="grid grid-cols-3 items-start">
+                            <Label variant="muted" className="pt-1.5">{field.label}</Label>
+                            <div className="col-span-2 flex flex-col gap-1.5">
+                              <Input
+                                type="url"
+                                placeholder={field.placeholder ?? 'https://...'}
+                                value={imageUrl}
+                                onChange={(e) => updateProp(e.target.value)}
+                              />
+                              {imageUrl && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={imageUrl}
+                                  alt={field.label}
+                                  className="h-14 w-full rounded border border-border object-cover bg-secondary/30"
+                                />
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={propKey} className="grid grid-cols-3 items-center">
+                          <Label variant="muted">{field.label}</Label>
+                          <div className="col-span-2">
+                            <Input
+                              type={field.type === 'number' ? 'number' : field.type === 'url' ? 'url' : 'text'}
+                              placeholder={field.placeholder}
+                              min={field.min}
+                              max={field.max}
+                              step={field.step}
+                              value={String(val ?? '')}
+                              onChange={(e) =>
+                                updateProp(field.type === 'number' ? Number(e.target.value) : e.target.value)
+                              }
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </SettingsPanel>
+              );
+            })()}
+
+            {/* SDK Plugin Inspector Sections */}
+            {!isLocalizing && selectedLayer && (() => {
+              const sdkCfg = getYcodeSdkConfig();
+              const activePageObj = usePagesStore.getState().pages.find((p) => p.id === currentPageId) ?? null;
+              const pluginApi = createStudioPluginApi({
+                getPages: () => usePagesStore.getState().pages as any[],
+                getActivePage: () => activePageObj as any,
+                getActiveLayers: () => (currentPageId ? (usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? []) : []) as any[],
+                getSelectedLayer: () => selectedLayer as any,
+                setActivePage: (id) => useEditorStore.getState().setCurrentPageId(id),
+                selectLayer: (id) => setSelectedLayerId(id),
+                setBreakpoint: (bp) => useEditorStore.getState().setActiveBreakpoint(bp),
+                addBlock: (blockType, props, parentId) => {
+                  const def = sdkCfg.blocks.find((b) => b.type === blockType);
+                  if (!def || !currentPageId) return null;
+                  const blockLayer = sdkCreateBlockLayer(def, props);
+                  const cur = usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? [];
+                  const next = sdkInsertLayer(cur as any, parentId ?? selectedLayer.id ?? 'body', blockLayer);
+                  usePagesStore.getState().setDraftLayers(currentPageId, next as any);
+                  setSelectedLayerId(blockLayer.id);
+                  return blockLayer;
+                },
+                addLayer: (name, parentId, overrides) => {
+                  if (!currentPageId) return null;
+                  const newL = sdkCreateLayer(name, overrides);
+                  const cur = usePagesStore.getState().draftsByPageId[currentPageId]?.layers ?? [];
+                  const next = sdkInsertLayer(cur as any, parentId ?? selectedLayer.id ?? 'body', newL);
+                  usePagesStore.getState().setDraftLayers(currentPageId, next as any);
+                  setSelectedLayerId(newL.id);
+                  return newL;
+                },
+                updateLayer: (id, patch) => handleLayerUpdate(id, patch as Partial<Layer>),
+                removeLayer: (id) => {
+                  if (currentPageId) usePagesStore.getState().deleteLayer(currentPageId, id);
+                },
+                replaceActivePageLayers: (layers) => {
+                  if (currentPageId) usePagesStore.getState().setDraftLayers(currentPageId, layers as any);
+                },
+                saveActivePage: async () => {
+                  if (currentPageId) await usePagesStore.getState().saveDraft(currentPageId);
+                },
+                publishActivePage: async () => {
+                  if (currentPageId) await usePagesStore.getState().publishPage(currentPageId);
+                },
+              });
+
+              return sdkCfg.plugins.flatMap((plugin) =>
+                (plugin.client?.slots?.inspectorSections ?? [])
+                  .filter((sec) => !sec.match || sec.match(selectedLayer as any))
+                  .map((sec) => {
+                    const Comp = sec.component;
+                    return (
+                      <SettingsPanel
+                        key={`${plugin.id}:${sec.id}`}
+                        title={sec.title}
+                        isOpen
+                        onToggle={() => {}}
+                      >
+                        <Comp
+                          api={pluginApi}
+                          selectedLayer={selectedLayer as any}
+                          activePage={activePageObj as any}
+                          pluginId={plugin.id}
+                        />
+                      </SettingsPanel>
+                    );
+                  }),
+              );
+            })()}
           </div>
         </TabsContent>
 
