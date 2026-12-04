@@ -1,5 +1,5 @@
-import { defineYcodePlugin } from '@ycode/core';
-import type { YcodePlugin, YcodeServerInstance } from '@ycode/core';
+import { defineYcodePlugin } from '@lololabs/ycode-core';
+import type { YcodePlugin, YcodeServerInstance } from '@lololabs/ycode-core';
 import { getAvailableModels, resolveAiProvider } from '../providers/resolve';
 import { CORE_AGENT_TOOLS } from '../tools/core-tools';
 import type { AiPluginOptions } from '../types';

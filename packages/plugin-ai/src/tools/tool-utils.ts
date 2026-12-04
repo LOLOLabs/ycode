@@ -1,5 +1,5 @@
-import { createStarterPageLayers } from '@ycode/core';
-import type { Layer, YcodePluginServerContext } from '@ycode/core';
+import { createStarterPageLayers } from '@lololabs/ycode-core';
+import type { Layer, YcodePluginServerContext } from '@lololabs/ycode-core';
 
 export function okJson(data: unknown) {
   return {

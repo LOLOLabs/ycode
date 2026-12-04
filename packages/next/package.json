@@ -1,8 +1,16 @@
 {
-  "name": "@ycode/next",
+  "name": "@lololabs/ycode-next",
   "version": "0.1.0",
   "description": "Next.js App Router adapter for the Ycode Visual Website Builder SDK (catch-all API handler, SSR page loader, and Tailwind CSS compiler)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/next"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -27,8 +35,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@ycode/core": "0.1.0",
-    "@ycode/react": "0.1.0"
+    "@lololabs/ycode-core": "0.1.0",
+    "@lololabs/ycode-react": "0.1.0"
   },
   "peerDependencies": {
     "next": ">=15.0.0",

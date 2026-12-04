@@ -5,7 +5,7 @@ import {
   type InteractionTween,
   type LayerInteraction,
   type TweenProperties,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 
 export const ANIMATION_PRESETS = [
   'fade-in',

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createBlockLayer, createLayer } from '@ycode/core';
+import { createBlockLayer, createLayer } from '@lololabs/ycode-core';
 import { createBuilderStore, defineYcodeReactPlugin, YcodeRenderer } from '../index';
 
-describe('@ycode/react', () => {
+describe('@lololabs/ycode-react', () => {
   it('renders Ycode layers, CSS injection, and custom React plugin blocks via SSR', () => {
     const pricingPlugin = defineYcodeReactPlugin({
       id: 'pricing',

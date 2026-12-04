@@ -11,7 +11,7 @@ export default defineConfig([
     dts: true,
     sourcemap: true,
     clean: false,
-    external: ['react', 'react-dom', 'react-dom/client', '@ycode/core'],
+    external: ['react', 'react-dom', 'react-dom/client', '@lololabs/ycode-core'],
     banner: {
       js: "'use client';",
     },
@@ -31,6 +31,6 @@ export default defineConfig([
     dts: true,
     sourcemap: true,
     clean: false,
-    external: ['react', 'react-dom', '@ycode/core'],
+    external: ['react', 'react-dom', '@lololabs/ycode-core'],
   },
 ]);

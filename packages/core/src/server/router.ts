@@ -29,7 +29,7 @@ export interface YcodeServerConfig {
   basePath?: string;
   /** Resolve multi-tenant & auth context from an incoming Request */
   resolveContext?: (req: Request) => Promise<YcodeRequestContext> | YcodeRequestContext;
-  /** Optional server-side CSS compiler (provided automatically by `@ycode/next`) */
+  /** Optional server-side CSS compiler (provided automatically by `@lololabs/ycode-next`) */
   compileCss?: (layers: Layer[]) => Promise<string> | string;
 }
 

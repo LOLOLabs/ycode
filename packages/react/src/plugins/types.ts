@@ -6,7 +6,7 @@ import type {
   YcodeBlockDefinition,
   YcodePlugin,
   YcodeProjectData,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 
 export interface YcodeBlockRenderProps {
   layer: Layer;

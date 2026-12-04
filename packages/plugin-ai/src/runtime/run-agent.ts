@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cloneLayerTree, flattenLayers } from '@ycode/core';
+import { cloneLayerTree, flattenLayers } from '@lololabs/ycode-core';
 import type {
   Component,
   DataAdapter,
@@ -8,7 +8,7 @@ import type {
   YcodePluginServerContext,
   YcodeRequestContext,
   YcodeServerInstance,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import type {
   AgentContentBlock,
   AgentMessage,

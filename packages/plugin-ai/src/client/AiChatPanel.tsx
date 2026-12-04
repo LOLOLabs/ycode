@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bot, RotateCcw, Send, Square, Wrench } from 'lucide-react';
-import { useYcodeClient } from '@ycode/react';
-import type { YcodeSlotProps } from '@ycode/react';
+import { useYcodeClient } from '@lololabs/ycode-react';
+import type { YcodeSlotProps } from '@lololabs/ycode-react';
 import type { AgentMessage, AiModelOption, RuntimeEvent } from '../types';
 
 interface ChatEntry {

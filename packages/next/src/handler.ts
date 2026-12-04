@@ -1,5 +1,5 @@
-import { createYcodeServer } from '@ycode/core';
-import type { YcodeServerConfig, YcodeServerInstance } from '@ycode/core';
+import { createYcodeServer } from '@lololabs/ycode-core';
+import type { YcodeServerConfig, YcodeServerInstance } from '@lololabs/ycode-core';
 import { compilePageCss } from './css-compiler';
 
 function isServerInstance(

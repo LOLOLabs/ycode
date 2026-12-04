@@ -12,7 +12,7 @@ mkdirSync(destDir, { recursive: true });
 
 for (const pkg of packages) {
   const pkgDir = join(rootDir, 'packages', pkg);
-  console.log(`Packing @ycode/${pkg} -> ${destDir}`);
+  console.log(`Packing @lololabs/ycode-${pkg} -> ${destDir}`);
   const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
   const res = spawnSync(npmCmd, ['pack', '--pack-destination', destDir], {
     cwd: pkgDir,

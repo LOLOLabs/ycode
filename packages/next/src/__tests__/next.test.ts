@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createLayer, createMemoryDataAdapter, createStarterPageLayers } from '@ycode/core';
+import { createLayer, createMemoryDataAdapter, createStarterPageLayers } from '@lololabs/ycode-core';
 import { compilePageCss, createYcodeNextHandler, loadYcodePage } from '../index';
 
-describe('@ycode/next', () => {
+describe('@lololabs/ycode-next', () => {
   it('compiles Tailwind v4 CSS rules for Ycode layer trees', async () => {
     const layers = [
       createLayer('section', {

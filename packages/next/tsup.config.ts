@@ -9,7 +9,7 @@ export default defineConfig([
     dts: true,
     sourcemap: true,
     clean: false,
-    external: ['next', 'next/navigation', 'react', 'react-dom', 'tailwindcss', '@ycode/core', '@ycode/react', '@ycode/react/renderer'],
+    external: ['next', 'next/navigation', 'react', 'react-dom', 'tailwindcss', '@lololabs/ycode-core', '@lololabs/ycode-react', '@lololabs/ycode-react/renderer'],
   },
   {
     entry: {
@@ -19,7 +19,7 @@ export default defineConfig([
     dts: true,
     sourcemap: true,
     clean: false,
-    external: ['next', 'next/navigation', 'react', 'react-dom', '@ycode/core', '@ycode/react'],
+    external: ['next', 'next/navigation', 'react', 'react-dom', '@lololabs/ycode-core', '@lololabs/ycode-react'],
     banner: {
       js: "'use client';",
     },

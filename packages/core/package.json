@@ -1,8 +1,16 @@
 {
-  "name": "@ycode/core",
+  "name": "@lololabs/ycode-core",
   "version": "0.1.0",
   "description": "Core schemas, immutable layer engine, plugin runtime, adapters, and Web-standard server router for the Ycode Visual Website Builder SDK",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

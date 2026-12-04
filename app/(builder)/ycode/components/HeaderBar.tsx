@@ -46,7 +46,7 @@ import {
   isLocalDocumentDirty,
   isYcodeSdkEmbedded,
 } from '@/lib/sdk-runtime';
-import { createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer, insertLayer as sdkInsertLayer } from '@ycode/core';
+import { createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer, insertLayer as sdkInsertLayer } from '@lololabs/ycode-core';
 import { useRole } from '@/hooks/use-role';
 
 interface HeaderBarProps {

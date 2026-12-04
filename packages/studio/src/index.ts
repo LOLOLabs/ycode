@@ -24,4 +24,4 @@ export {
   defineYcodeReactPlugin,
   type InlineBlockConfig,
   type YcodeReactPlugin,
-} from '@ycode/react/plugin';
+} from '@lololabs/ycode-react/plugin';

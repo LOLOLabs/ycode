@@ -1,8 +1,16 @@
 {
-  "name": "@ycode/studio",
+  "name": "@lololabs/ycode-studio",
   "version": "0.1.0",
   "description": "Puck-style visual editor & RSC renderer SDK powered by Ycode's visual studio",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/studio"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -33,8 +41,8 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@ycode/core": "0.1.0",
-    "@ycode/react": "0.1.0",
+    "@lololabs/ycode-core": "0.1.0",
+    "@lololabs/ycode-react": "0.1.0",
     "lucide-react": ">=0.400.0",
     "zustand": ">=4.5.0"
   },

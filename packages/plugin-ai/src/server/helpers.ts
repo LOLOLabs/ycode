@@ -1,4 +1,4 @@
-import type { YcodeRequestContext, YcodeServerInstance } from '@ycode/core';
+import type { YcodeRequestContext, YcodeServerInstance } from '@lololabs/ycode-core';
 import { getAvailableModels } from '../providers/resolve';
 import { runYcodeAgent } from '../runtime/run-agent';
 import type { AgentContentBlock, AgentMessage, AgentProvider, AiPluginOptions } from '../types';

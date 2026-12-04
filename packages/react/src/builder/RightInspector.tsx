@@ -1,7 +1,7 @@
 import React from 'react';
 import { Palette, Sliders } from 'lucide-react';
-import { getLayerClassesString, getLayerText } from '@ycode/core';
-import type { BlockPropField, Layer } from '@ycode/core';
+import { getLayerClassesString, getLayerText } from '@lololabs/ycode-core';
+import type { BlockPropField, Layer } from '@lololabs/ycode-core';
 import { useYcodeBuilderApi, useYcodePlugins, useYcodeStore } from '../context/YcodeProvider';
 
 const QUICK_DISPLAY_CLASSES = ['block', 'flex', 'grid', 'inline-flex', 'hidden'] as const;

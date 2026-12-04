@@ -1,4 +1,4 @@
-import type { YcodeRequestContext } from '@ycode/core';
+import type { YcodeRequestContext } from '@lololabs/ycode-core';
 import type { AgentProvider, AiModelOption, AiPluginOptions } from '../types';
 import { createAnthropicProvider } from './anthropic';
 import { createGoogleProvider } from './google';

@@ -1,6 +1,6 @@
 /**
  * Minimal browser-safe SHA-256 shim matching `node:crypto`'s `createHash('sha256')`
- * so `@ycode/studio` runs cleanly in browser bundles without Node builtins.
+ * so `@lololabs/ycode-studio` runs cleanly in browser bundles without Node builtins.
  */
 
 const K = new Uint32Array([

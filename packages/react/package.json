@@ -1,8 +1,16 @@
 {
-  "name": "@ycode/react",
+  "name": "@lololabs/ycode-react",
   "version": "0.1.0",
   "description": "Embeddable React visual website builder, provider-scoped store, UI plugin slots, and semantic layer renderer for Ycode",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/react"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -33,7 +41,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@ycode/core": "0.1.0",
+    "@lololabs/ycode-core": "0.1.0",
     "lucide-react": ">=0.400.0",
     "zustand": ">=4.5.0"
   },

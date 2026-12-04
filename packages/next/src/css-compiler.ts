@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { collectTailwindCandidates } from '@ycode/core';
-import type { Layer } from '@ycode/core';
+import { collectTailwindCandidates } from '@lololabs/ycode-core';
+import type { Layer } from '@lololabs/ycode-core';
 
 let baseInputPromise: Promise<{ css: string; base: string }> | null = null;
 

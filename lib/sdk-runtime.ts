@@ -1,12 +1,12 @@
 import type React from 'react';
-import { createStarterPageLayers, type Layer, type YcodeBlockDefinition } from '@ycode/core';
+import { createStarterPageLayers, type Layer, type YcodeBlockDefinition } from '@lololabs/ycode-core';
 import { DEFAULT_ERROR_PAGES } from '@/lib/page-utils';
 import type {
   InlineBlockConfig,
   YcodeBlockRenderProps,
   YcodeBuilderApi,
   YcodeReactPlugin,
-} from '@ycode/react';
+} from '@lololabs/ycode-react';
 
 export type YcodeSdkMode = 'local' | 'remote';
 

@@ -1,7 +1,7 @@
 import React from 'react';
-import { YcodeRenderer } from '@ycode/react/renderer';
-import type { YcodeBlockRenderProps, YcodeReactPlugin } from '@ycode/react/plugin';
-import type { Layer, Page } from '@ycode/core';
+import { YcodeRenderer } from '@lololabs/ycode-react/renderer';
+import type { YcodeBlockRenderProps, YcodeReactPlugin } from '@lololabs/ycode-react/plugin';
+import type { Layer, Page } from '@lololabs/ycode-core';
 import {
   configToBlocks,
   createInitialYcodeData,

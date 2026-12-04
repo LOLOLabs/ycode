@@ -1,5 +1,5 @@
-import { defineYcodeReactPlugin } from '@ycode/react';
-import type { YcodeReactPlugin } from '@ycode/react';
+import { defineYcodeReactPlugin } from '@lololabs/ycode-react';
+import type { YcodeReactPlugin } from '@lololabs/ycode-react';
 import { aiClientPlugin } from './client/plugin';
 import { aiServerPlugin } from './server/plugin';
 import type { AiPluginOptions } from './types';

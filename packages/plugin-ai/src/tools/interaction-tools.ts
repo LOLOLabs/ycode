@@ -5,7 +5,7 @@ import {
   updateLayerById,
   type LayerInteraction,
   type YcodeAgentToolDefinition,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import {
   ANIMATION_EASES,
   ANIMATION_PRESETS,

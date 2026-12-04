@@ -9,7 +9,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import type { Layer } from '@ycode/core';
+import type { Layer } from '@lololabs/ycode-core';
 import { useYcodeBuilderApi, useYcodePlugins, useYcodeStore } from '../context/YcodeProvider';
 
 const BUILTIN_ELEMENTS: Array<{

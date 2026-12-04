@@ -3,7 +3,7 @@ import type {
   Layer,
   YcodeAgentToolDefinition,
   YcodeRequestContext,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 
 export type AgentRole = 'user' | 'assistant';
 

@@ -8,7 +8,7 @@ import {
   type Layer,
   type LayerStyle,
   type YcodeBlockDefinition,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import { createMockProvider } from '../providers/mock';
 import { getAvailableModels, resolveAiProvider } from '../providers/resolve';
 import type { AiPluginOptions } from '../types';
@@ -98,7 +98,7 @@ function composeSystemPrompt(options?: CreateYcodeAiHandlerOptions): string | un
 
 /**
  * Creates a stateless Web Fetch handler for Puck-style AI page generation (`POST /api/ycode-ai`, `GET /api/ycode-ai`).
- * Receives `{ messages, pageId, layers, selectedLayers }` in the request, executes `@ycode/plugin-ai` against
+ * Receives `{ messages, pageId, layers, selectedLayers }` in the request, executes `@lololabs/ycode-plugin-ai` against
  * an isolated per-request in-memory page tree, and streams SSE (`text`, `tool_call`, `tool_result`, `page_changed`, `done`).
  */
 export function createYcodeAiHandler(

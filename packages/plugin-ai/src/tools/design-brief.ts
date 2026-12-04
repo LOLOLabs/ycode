@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { YcodeAgentToolDefinition } from '@ycode/core';
+import type { YcodeAgentToolDefinition } from '@lololabs/ycode-core';
 
 export const DESIGN_BRIEF_NAME = 'design_brief';
 

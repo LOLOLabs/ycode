@@ -37,7 +37,7 @@ import Image from 'next/image';
 import { getLayerFromTemplate, getBlockName, getBlockIcon, getLayoutTemplate, getLayoutCategory, getLayoutPreviewImage, getLayoutsByCategory, getAllLayoutKeys } from '@/lib/templates/blocks';
 import { DEFAULT_ASSETS } from '@/lib/asset-constants';
 import { canHaveChildren, assignOrderClassToNewLayer, collectAllSettingsIds, generateUniqueSettingsId, findLayerById } from '@/lib/layer-utils';
-import { createBlockLayer, insertLayer } from '@ycode/core';
+import { createBlockLayer, insertLayer } from '@lololabs/ycode-core';
 import { getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
 import { checkCircularReference, isCircularComponentReference } from '@/lib/component-utils';
 import {

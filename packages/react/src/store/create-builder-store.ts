@@ -13,7 +13,7 @@ import {
   removeLayerById,
   setLayerText,
   updateLayerById,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import type {
   Breakpoint,
   Component,
@@ -24,7 +24,7 @@ import type {
   YcodeBlockDefinition,
   YcodeClient,
   YcodeProjectData,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 
 export interface BuilderStoreCallbacks {
   client?: YcodeClient | null;

@@ -124,7 +124,7 @@ export interface YcodePlugin<TOptions = unknown> {
   options?: TOptions;
   blocks?: YcodeBlockDefinition[];
   server?: YcodePluginServerConfig;
-  /** UI extensions are typed strictly by `@ycode/react` (`defineYcodeReactPlugin`) */
+  /** UI extensions are typed strictly by `@lololabs/ycode-react` (`defineYcodeReactPlugin`) */
   client?: Record<string, unknown>;
 }
 

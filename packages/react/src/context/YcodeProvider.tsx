@@ -1,13 +1,13 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
-import { createYcodeClient, PluginRegistry } from '@ycode/core';
+import { createYcodeClient, PluginRegistry } from '@lololabs/ycode-core';
 import type {
   Layer,
   Page,
   YcodeBlockDefinition,
   YcodeClient,
   YcodeProjectData,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import { createBuilderStore } from '../store/create-builder-store';
 import type { YcodeBuilderState, YcodeBuilderStore } from '../store/create-builder-store';
 import type {

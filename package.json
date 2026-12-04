@@ -44,10 +44,11 @@
     "agent:smoke": "TS_NODE_TRANSPILE_ONLY=1 TS_NODE_PROJECT=tsconfig.test.json node --require ts-node/register --require tsconfig-paths/register scripts/smoke-agent.ts",
     "fonts:update": "npx ts-node scripts/fetch-google-fonts.ts",
     "prepare": "husky",
-    "sdk:build": "npm run build --workspace=@ycode/core && npm run build --workspace=@ycode/react && npm run build --workspace=@ycode/plugin-ai && npm run build --workspace=@ycode/next && npm run build --workspace=@ycode/studio",
-    "sdk:type-check": "npm run type-check --workspace=@ycode/core && npm run type-check --workspace=@ycode/react && npm run type-check --workspace=@ycode/plugin-ai && npm run type-check --workspace=@ycode/next && npm run type-check --workspace=@ycode/studio",
+    "sdk:build": "npm run build --workspace=@lololabs/ycode-core && npm run build --workspace=@lololabs/ycode-react && npm run build --workspace=@lololabs/ycode-plugin-ai && npm run build --workspace=@lololabs/ycode-next && npm run build --workspace=@lololabs/ycode-studio",
+    "sdk:type-check": "npm run type-check --workspace=@lololabs/ycode-core && npm run type-check --workspace=@lololabs/ycode-react && npm run type-check --workspace=@lololabs/ycode-plugin-ai && npm run type-check --workspace=@lololabs/ycode-next && npm run type-check --workspace=@lololabs/ycode-studio",
     "sdk:test": "node scripts/run-sdk-tests.mjs",
-    "sdk:pack-example": "node scripts/pack-example.mjs"
+    "sdk:pack-example": "node scripts/pack-example.mjs",
+    "sdk:publish": "npm publish --workspace=@lololabs/ycode-core && npm publish --workspace=@lololabs/ycode-react && npm publish --workspace=@lololabs/ycode-plugin-ai && npm publish --workspace=@lololabs/ycode-next && npm publish --workspace=@lololabs/ycode-studio"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",

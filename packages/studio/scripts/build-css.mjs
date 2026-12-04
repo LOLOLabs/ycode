@@ -205,7 +205,7 @@ ${tailCustomMatch ? tailCustomMatch[1] : ''}
   mkdirSync(distDir, { recursive: true });
   writeFileSync(outCssPath, compiled, 'utf-8');
   console.log(
-    `Built @ycode/studio CSS (${candidates.length} candidates, ${(Buffer.byteLength(compiled) / 1024).toFixed(1)} KB) -> ${outCssPath}`,
+    `Built @lololabs/ycode-studio CSS (${candidates.length} candidates, ${(Buffer.byteLength(compiled) / 1024).toFixed(1)} KB) -> ${outCssPath}`,
   );
 }
 

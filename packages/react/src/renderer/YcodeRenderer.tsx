@@ -1,6 +1,6 @@
 import React from 'react';
-import { getLayerClassesString, getLayerText } from '@ycode/core';
-import type { Layer } from '@ycode/core';
+import { getLayerClassesString, getLayerText } from '@lololabs/ycode-core';
+import type { Layer } from '@lololabs/ycode-core';
 import type { YcodeBlockRenderProps, YcodeReactPlugin } from '../plugins/types';
 
 export interface YcodeRendererProps {

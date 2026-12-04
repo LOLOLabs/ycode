@@ -4,8 +4,8 @@ import {
   type BlockPropField,
   type Layer,
   type Page,
-} from '@ycode/core';
-import type { InlineBlockConfig, YcodeBlockRenderProps } from '@ycode/react/plugin';
+} from '@lololabs/ycode-core';
+import type { InlineBlockConfig, YcodeBlockRenderProps } from '@lololabs/ycode-react/plugin';
 
 export interface YcodeFieldOption {
   label: string;

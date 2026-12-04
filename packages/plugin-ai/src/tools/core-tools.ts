@@ -8,8 +8,8 @@ import {
   removeLayerById,
   setLayerText,
   updateLayerById,
-} from '@ycode/core';
-import type { Layer, YcodeAgentToolDefinition } from '@ycode/core';
+} from '@lololabs/ycode-core';
+import type { Layer, YcodeAgentToolDefinition } from '@lololabs/ycode-core';
 import { DESIGN_BRIEF_TOOL } from './design-brief';
 import { DESIGN_AGENT_TOOLS } from './design-tools';
 import { INTERACTION_AGENT_TOOLS } from './interaction-tools';

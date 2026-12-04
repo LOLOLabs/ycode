@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react';
-import { defineYcodeReactPlugin } from '@ycode/react';
-import type { YcodeReactPlugin } from '@ycode/react';
+import { defineYcodeReactPlugin } from '@lololabs/ycode-react';
+import type { YcodeReactPlugin } from '@lololabs/ycode-react';
 import type { AiPluginOptions } from '../types';
 import { AiChatPanel } from './AiChatPanel';
 

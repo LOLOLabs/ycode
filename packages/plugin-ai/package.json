@@ -1,8 +1,16 @@
 {
-  "name": "@ycode/plugin-ai",
+  "name": "@lololabs/ycode-plugin-ai",
   "version": "0.1.0",
   "description": "Plugin-aware AI Agent for the Ycode Visual Website Builder SDK (UI chat sidebar, headless runtime, and multi-provider LLM adapters)",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LOLOLabs/ycode.git",
+    "directory": "packages/plugin-ai"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -32,13 +40,13 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@ycode/core": "0.1.0",
+    "@lololabs/ycode-core": "0.1.0",
     "zod": ">=4.0.0"
   },
   "peerDependencies": {
     "@anthropic-ai/sdk": ">=0.50.0",
     "@google/genai": ">=1.0.0",
-    "@ycode/react": "0.1.0",
+    "@lololabs/ycode-react": "0.1.0",
     "lucide-react": ">=0.400.0",
     "openai": ">=4.0.0",
     "react": ">=18.0.0"
@@ -46,7 +54,7 @@
   "peerDependenciesMeta": {
     "@anthropic-ai/sdk": { "optional": true },
     "@google/genai": { "optional": true },
-    "@ycode/react": { "optional": true },
+    "@lololabs/ycode-react": { "optional": true },
     "lucide-react": { "optional": true },
     "openai": { "optional": true },
     "react": { "optional": true }

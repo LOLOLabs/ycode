@@ -7,7 +7,7 @@ import {
   defineYcodePlugin,
   flattenLayers,
   insertLayer,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import {
   aiServerPlugin,
   createMockProvider,
@@ -17,7 +17,7 @@ import {
 } from '../server/index';
 import { createAiPlugin } from '../client/plugin';
 
-describe('@ycode/plugin-ai', () => {
+describe('@lololabs/ycode-plugin-ai', () => {
   it('discovers and executes core tools + 3rd-party plugin tools, emits page_changed with layersBefore, and streams SSE', async () => {
     const pricingPlugin = defineYcodePlugin({
       id: 'pricing',

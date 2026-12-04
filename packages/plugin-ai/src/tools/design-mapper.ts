@@ -1,4 +1,4 @@
-import type { Breakpoint, DesignProperties, UIState } from '@ycode/core';
+import type { Breakpoint, DesignProperties, UIState } from '@lololabs/ycode-core';
 
 const BREAKPOINT_PREFIX: Record<Breakpoint, string> = {
   desktop: '',

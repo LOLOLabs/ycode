@@ -1,7 +1,7 @@
 import React from 'react';
-import type { Layer, Page, PageLayers, YcodeRequestContext, YcodeServerInstance } from '@ycode/core';
-import { YcodeRenderer } from '@ycode/react/renderer';
-import type { YcodeBlockRenderProps, YcodeReactPlugin } from '@ycode/react';
+import type { Layer, Page, PageLayers, YcodeRequestContext, YcodeServerInstance } from '@lololabs/ycode-core';
+import { YcodeRenderer } from '@lololabs/ycode-react/renderer';
+import type { YcodeBlockRenderProps, YcodeReactPlugin } from '@lololabs/ycode-react';
 import { compilePageCss } from './css-compiler';
 
 export function normalizeSlugParam(slug?: string[] | string): string {

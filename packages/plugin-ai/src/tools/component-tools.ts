@@ -10,7 +10,7 @@ import {
   type ComponentVariant,
   type Layer,
   type YcodeAgentToolDefinition,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import { errText, loadDraftLayers, okJson } from './tool-utils';
 
 export const COMPONENT_AGENT_TOOLS: YcodeAgentToolDefinition[] = [

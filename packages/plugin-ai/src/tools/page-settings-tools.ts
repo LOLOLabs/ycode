@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { PageSettings, YcodeAgentToolDefinition } from '@ycode/core';
+import type { PageSettings, YcodeAgentToolDefinition } from '@lololabs/ycode-core';
 import { errText, okJson } from './tool-utils';
 
 export const PAGE_SETTINGS_AGENT_TOOLS: YcodeAgentToolDefinition[] = [

@@ -7,4 +7,4 @@ export {
   useYcodePlugins,
   useYcodeStore,
   defineYcodeReactPlugin,
-} from '@ycode/react';
+} from '@lololabs/ycode-react';

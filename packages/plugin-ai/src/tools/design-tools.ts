@@ -8,7 +8,7 @@ import {
   removeLayerById,
   setLayerText,
   updateLayerById,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import type {
   Breakpoint,
   DesignProperties,
@@ -17,7 +17,7 @@ import type {
   LinkSettings,
   UIState,
   YcodeAgentToolDefinition,
-} from '@ycode/core';
+} from '@lololabs/ycode-core';
 import { mergeDesignAndClasses } from './design-mapper';
 import { errText, loadDraftLayers, okJson } from './tool-utils';
 

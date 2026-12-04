@@ -104,7 +104,7 @@ import { getDesignPanelSource } from '@/lib/design-property-source';
 import { DesignPropertySourceProvider } from '@/lib/design-property-source-context';
 import { cn } from '@/lib/utils';
 import { createStudioPluginApi, getYcodeSdkConfig, isYcodeSdkEmbedded } from '@/lib/sdk-runtime';
-import { insertLayer as sdkInsertLayer, createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer } from '@ycode/core';
+import { insertLayer as sdkInsertLayer, createBlockLayer as sdkCreateBlockLayer, createLayer as sdkCreateLayer } from '@lololabs/ycode-core';
 import { isFieldVariable, getCollectionVariable, findParentCollectionLayer, findAllParentCollectionLayers, isTextEditable, isTextContentLayer, isRichTextLayer, isHeadingLayer, findLayerWithParent, resetBindingsOnCollectionSourceChange, isInputInsideFilter, resolveFilterInputId, getLayerIndexes, indexedFindLayerById, indexedFindLayerWithParent, indexedFindParentCollectionLayer, indexedGetAncestors } from '@/lib/layer-utils';
 import { sanitizePaginationParamName, stripLayerPrefix } from '@/lib/pagination-url-utils';
 import { detachSpecificLayerFromComponent } from '@/lib/component-utils';

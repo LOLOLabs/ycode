@@ -18,7 +18,7 @@ import {
   updateLayerById,
 } from '../index';
 
-describe('@ycode/core', () => {
+describe('@lololabs/ycode-core', () => {
   it('performs immutable layer tree CRUD and Tailwind candidate extraction', () => {
     const initial = createStarterPageLayers();
     const card = createLayer('div', {

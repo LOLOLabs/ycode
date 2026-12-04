@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import type { InlineBlockConfig, YcodeReactPlugin } from '@ycode/react/plugin';
+import type { InlineBlockConfig, YcodeReactPlugin } from '@lololabs/ycode-react/plugin';
 import YCodeBuilder from '@/app/(builder)/ycode/components/YCodeBuilderMain';
 import {
   acquireYcodeSdkSession,
@@ -13,7 +13,7 @@ import {
   type YcodeRuntimeData,
   type YcodeSdkMode,
 } from '@/lib/sdk-runtime';
-import { createBlockLayer } from '@ycode/core';
+import { createBlockLayer } from '@lololabs/ycode-core';
 import { usePagesStore } from '@/stores/usePagesStore';
 import { useEditorStore } from '@/stores/useEditorStore';
 import type { Layer } from '@/types';
