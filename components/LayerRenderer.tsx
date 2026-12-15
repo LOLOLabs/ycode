@@ -53,6 +53,7 @@ import { usePagesStore } from '@/stores/usePagesStore';
 import { getYcodeSdkConfig } from '@/lib/sdk-runtime';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { generateLinkHref, resolveLinkAttrs, isLinkAtCollectionBoundary, isLinkToCurrentPage, type LinkResolutionContext, type ResolvedAsset } from '@/lib/link-utils';
+import { getFormSubmissionId } from '@/lib/form-notification-utils';
 import { stripDisplayNoneClasses } from '@/lib/animation-display';
 import { collectEditorHiddenLayerIds, collectKeptHiddenLayerIds, type HiddenLayerInfo } from '@/lib/animation-utils';
 import AnimationInitializer from '@/components/AnimationInitializer';
@@ -2816,12 +2817,14 @@ const LayerItemImpl: React.FC<{
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              form_id: formId || 'unnamed-form',
+              form_id: getFormSubmissionId(formId),
               payload,
               metadata: {
                 page_url: typeof window !== 'undefined' ? window.location.href : undefined,
               },
-              email: formSettings?.email_notification,
+              page_id: pageId || undefined,
+              layer_id: layer.id,
+              published: isPublished,
             }),
           });
 
@@ -2955,7 +2958,7 @@ const LayerItemImpl: React.FC<{
           const resolvedValue = resolveFieldValue(iconSrc, collectionLayerData, pageCollectionItemData, effectiveLayerDataMap);
           if (resolvedValue && typeof resolvedValue === 'string') {
             const asset = assetsById[resolvedValue] || getAsset(resolvedValue);
-            iconHtml = asset?.content || resolvedValue;
+            iconHtml = asset?.content || '';
           }
         }
       }
